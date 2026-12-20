@@ -156,6 +156,9 @@ const api = vm.runInContext(`({
   performUndo,
   resetBaseline,
   pinCurrentBaseline,
+  loadTextFromFileContent,
+  buildMarkdownReport,
+  buildHtmlReport,
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -319,6 +322,35 @@ getEl("clearBtn").click();
 assert(getEl("input").value === "", "Clear empties input");
 api.performUndo();
 assert(getEl("input").value === cleaned2024Text, "Undo after Clear restores exact draft");
+
+// 5. Pass 3 Lateral Leap: File Import Guardrails & Standalone Report Exports
+console.log("\n[5] File Import Guardrails & Audit Report Exports:");
+const impEmpty = api.loadTextFromFileContent("", "empty.txt");
+assert(!impEmpty.ok && impEmpty.reason === "empty", "Empty file import rejected cleanly");
+const impBin = api.loadTextFromFileContent("PNG\u0000binary\u0000data", "image.png");
+assert(!impBin.ok && impBin.reason === "binary", "Binary file import rejected cleanly");
+const impHuge = api.loadTextFromFileContent("a".repeat(2 * 1024 * 1024 + 10), "huge.txt");
+assert(!impHuge.ok && impHuge.reason === "too_large", ">2 MB file import rejected cleanly");
+
+const prevBeforeImport = getEl("input").value;
+const impOk = api.loadTextFromFileContent(api.samples.stealth, "stealth.md");
+assert(impOk.ok && impOk.words === 419, `Valid .md import loads 419 words (got ${impOk.words})`);
+const mdRep = api.buildMarkdownReport();
+const htmlRep = api.buildHtmlReport();
+assert(mdRep.includes(`# AI Tell Checker Audit Report (v${ver})`), "Markdown report has synced version header");
+assert(mdRep.includes("2026+ Gemini 3 / Opus 5.5 / GPT-6"), "Markdown report includes detected style era");
+assert(htmlRep.startsWith("<!DOCTYPE html>"), "HTML report is standalone document");
+assert(htmlRep.includes(`AI Tell Checker Audit Report (v${ver})`), "HTML report has synced version header");
+
+// XSS check on exported HTML report
+runScan(`Certainly! <script>alert(1)</script> This matters because it is not simply a test.`, "web");
+const xssHtmlRep = api.buildHtmlReport();
+assert(!xssHtmlRep.includes("<script>alert(1)</script>"), "Exported HTML report escapes raw <script> tags");
+
+// Undo after Import restores prior text
+api.performUndo();
+assert(getEl("input").value === prevBeforeImport, "Undo after File Import restores prior draft");
+console.log(`  - Markdown report: ${mdRep.length} chars | Standalone HTML report: ${htmlRep.length} chars`);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);

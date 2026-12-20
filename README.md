@@ -1,4 +1,4 @@
-# AI Tell Checker (`v3.4.0`)
+# AI Tell Checker (`v3.7.0`)
 
 **Evidence-Based, Multi-Tier & Era-Calibrated AI Writing Diagnostic Scanner + Anti-Tell Prompt Shield**  
 *100% Client-Side HTML/CSS/JS • Google Sites & 375px Mobile Ready • Versioned `tells.yaml` Lexicon*
@@ -43,7 +43,16 @@
 
 ---
 
-## ⚡ Anti-Tell Prompt Shield & Gem/GPT Builder (`v3.2.0`)
+## ⚡ Local Workbench, Auto-Clean & Prompt Shield (`v3.5.0–v3.7.0`)
+
+- **Precision Span Jump & Inspector Bar:** Click any Top Matched Signal chip, Category Hit card, or highlighted span in the passage to spotlight that exact span with `◀ Prev / Next ▶` navigation, `rule_id`, model era, and source citation.
+- **✨ 1-Click Auto-Clean Safe Artifacts (`Alt+C`):** Deterministically strips invisible `U+202F`/zero-width Unicode, `oaicite`/`turn0search` citation tags, `?utm_source=chatgpt.com` trackers, `↩` footnote arrows, chat openers/closers, mixed curly/straight quotes, and mid-sentence `**bold**` — 100% locally with **1-Click Undo**.
+- **Live Revision Baseline Delta:** Automatically pins your initial scan score and displays live `Before X → Now Y (-Z pts)` deltas as you edit or auto-clean, with a `Pin as New Baseline` control.
+- **Local File Import & Standalone Report Export:** Drag-and-drop or click **📂 Import `.txt`/`.md`** (with 2 MB & binary guardrails), auto-save drafts safely in `localStorage` (with sandboxed iframe fallback), and download full **📄 Markdown (`.md`)** or **🌐 Standalone HTML (`.html`)** forensic audit reports.
+- **Keyboard Shortcuts:** `Ctrl/Cmd+Enter` (Analyze), `Alt+H` (Toggle Highlighted Spans), `Alt+C` (Auto-Clean), `Alt+S` (Prompt Shield), `Esc` (Close Modal & Restore Focus).
+- **Automated Headless Verification:** Run `node tests/verify.mjs` to execute all 59 calibration, XSS, 10k-word stress, Auto-Clean, Undo, File Import, and Report Export assertions.
+
+## ⚡ Anti-Tell Prompt Shield & Gem/GPT Builder (`v3.7.0`)
 
 Click **⚡ Anti-Tell Prompt Shield** in the top bar (or see [`PROMPTS.md`](./PROMPTS.md)) to turn the checker's 6-Tier detection rules into a preventative prompt wrapper or system instruction:
 

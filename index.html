@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v3.6.0 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v3.7.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -178,6 +178,7 @@
   }
   textarea:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 3px rgba(224,164,59,.2);}
   textarea.input-error{border-color:var(--red-bright);box-shadow:0 0 0 3px rgba(255,135,112,.22);}
+  textarea.drag-over{border-color:var(--amber);border-style:dashed;background:rgba(224,164,59,.07);box-shadow:0 0 0 3px rgba(224,164,59,.22);}
 
   /* Inline Empty-Input Alert */
   .input-alert{
@@ -1075,7 +1076,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.6.0</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.7.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -1087,7 +1088,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v3.6.0 &bull; Lexicon 2026-12</span>
+      <span class="version-tag" id="versionTag">v3.7.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1115,7 +1116,7 @@
         </div>
       </div>
 
-      <textarea id="input" aria-label="Passage to analyze" placeholder="Paste or type your passage here (150+ words recommended for a stable rate score)..."></textarea>
+      <textarea id="input" aria-label="Passage to analyze" placeholder="Paste, type, or drag &amp; drop a .txt / .md file here (150+ words recommended for a stable rate score)..."></textarea>
       <div id="spanInspectorBar" class="span-inspector-bar" role="status" aria-live="polite">
         <div class="span-inspector-meta" id="spanInspectorMeta">Click any highlighted span or signal chip to inspect its rule &amp; source.</div>
         <div class="span-inspector-nav">
@@ -1146,7 +1147,9 @@
           Analyze Text
         </button>
         <button type="button" id="clearBtn" class="secondary">Clear</button>
-        <button type="button" id="undoBtn" class="secondary" style="display:none;" title="Restore previous text before Clear or Auto-Clean">&#8617; Undo</button>
+        <button type="button" id="importFileBtn" class="secondary" title="Load a local .txt or .md draft (or drag &amp; drop onto the editor)">&#128194; Import .txt/.md</button>
+        <input type="file" id="fileImportInput" accept=".txt,.md,.markdown,.text,text/plain,text/markdown" style="display:none;" aria-hidden="true">
+        <button type="button" id="undoBtn" class="secondary" style="display:none;" title="Restore previous text before Clear, Auto-Clean, or Import">&#8617; Undo</button>
         <div class="wc-pill" id="wcPill" title="150+ words recommended for stable per-1,000-word rate scoring">
           <span class="wc-dot" id="wcDot"></span>
           <span id="wc">0 words (150+ for stable rates)</span>
@@ -1274,10 +1277,12 @@
 
           <!-- Primary Result Actions -->
           <div class="verdict-actions">
-            <button type="button" class="secondary" id="viewSpansActionBtn">&#128269; Highlight All Spans</button>
-            <button type="button" class="secondary" id="cleanArtifactsBtn" style="border-color:rgba(77,196,212,.55);color:#9beeff;" title="Deterministically strip invisible Unicode, chat residue, UTM trackers, mixed quotes, and mid-sentence bolding (with 1-click Undo)">&#10024; Auto-Clean Safe Artifacts</button>
-            <button type="button" class="secondary" id="buildRewriteFromHitsBtn" style="border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; De-Tell Rewrite Prompt</button>
+            <button type="button" class="secondary" id="viewSpansActionBtn" title="Toggle Highlighted Spans (Alt+H)">&#128269; Highlight All Spans</button>
+            <button type="button" class="secondary" id="cleanArtifactsBtn" style="border-color:rgba(77,196,212,.55);color:#9beeff;" title="Deterministically strip invisible Unicode, chat residue, UTM trackers, mixed quotes, and mid-sentence bolding (Alt+C)">&#10024; Auto-Clean Safe Artifacts</button>
+            <button type="button" class="secondary" id="buildRewriteFromHitsBtn" style="border-color:rgba(91,189,126,.55);color:#9be6b0;" title="Open Anti-Tell Prompt Shield (Alt+S)">&#9889; De-Tell Rewrite Prompt</button>
             <button type="button" class="secondary" id="copyBtn">&#128203; Copy Summary</button>
+            <button type="button" class="secondary" id="exportMdBtn" title="Download a full Markdown forensic audit report locally">&#128196; Export .md</button>
+            <button type="button" class="secondary" id="exportHtmlBtn" title="Download a self-contained HTML forensic audit report locally">&#127760; Export .html</button>
           </div>
 
           <!-- Collapsible Technical Telemetry & 6-Tier Toggle -->
@@ -1328,7 +1333,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v3.6.0):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v3.7.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1404,7 +1409,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v3.6.0</strong> (tells.yaml v3.6.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v3.7.0</strong> (tells.yaml v3.7.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1415,7 +1420,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.6.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.7.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1432,6 +1437,15 @@
         <li><strong>Step 1 — Paste or Load a Sample:</strong> Paste any article, essay, email, or creative story into the <strong>Input Passage</strong> box. When pasting directly from Gemini or ChatGPT web pages, the tool intercepts rich-text formatting to preserve `**bold**` and `*italic*` emphasis for Tier 6 analysis.</li>
         <li><strong>Step 2 — Choose Your Genre Baseline:</strong> Select <em>Web / General Prose</em>, <em>Creative / Narrative Fiction</em>, <em>Academic / Preprint</em>, <em>Email / Memo</em>, or <em>Historical / 18th-C Oratory</em>. Baselines adjust expected rates for nominalizations, em-dashes, and triads.</li>
         <li><strong>Step 3 — Inspect Evidence Spans:</strong> Switch the input toggle from <strong>Editor</strong> to <strong>Evidence Spans</strong> to see every matched tell color-coded in context. Hover over any highlighted span to inspect its `rule_id`, model era, and academic source.</li>
+      </ul>
+
+      <h3>Keyboard Shortcuts</h3>
+      <ul>
+        <li><code>Ctrl/Cmd + Enter</code> — Analyze Text immediately from the editor.</li>
+        <li><code>Alt + H</code> — Toggle between Text Editor and Highlighted Spans.</li>
+        <li><code>Alt + C</code> — Auto-Clean Safe Mechanical Artifacts (with 1-click Undo).</li>
+        <li><code>Alt + S</code> — Open the Anti-Tell Prompt Shield modal.</li>
+        <li><code>Esc</code> — Close any open modal and restore keyboard focus.</li>
       </ul>
 
       <h3>Understanding the Score Bands (0–100)</h3>
@@ -1558,7 +1572,7 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.6.0)</h3>
+      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.7.0)</h3>
       <div class="rule-search-bar">
         <input type="text" id="ruleSearchInput" class="rule-search-input" placeholder="Filter rules by ID, keyword, era (e.g. '2026', 'Gemini', 'delve', 'Tier 4')...">
       </div>
@@ -1585,6 +1599,9 @@
 
       <h3>Version Changelog</h3>
       <ul>
+        <li><strong>v3.7.0 (2026-12-20):</strong> Added local <strong>Drag-and-Drop / File Picker Import (<code>.txt</code>/<code>.md</code>)</strong> with 2 MB &amp; binary guardrails, 1-click <strong>Standalone Audit Report Export (<code>.md</code> &amp; self-contained <code>.html</code>)</strong>, and power-user keyboard shortcuts (<code>Ctrl+Enter</code>, <code>Alt+H</code>, <code>Alt+C</code>, <code>Alt+S</code>).</li>
+        <li><strong>v3.6.0 (2026-12-20):</strong> Added <strong>1-Click Local Safe Artifact Cleaner</strong> (strips <code>U+202F</code>/ZWSP, <code>oaicite</code>, <code>utm_source=chatgpt.com</code>, chat openers/closers, mixed curly/straight quotes, and mid-sentence <code>**bold**</code>), <strong>Live Revision Baseline Delta</strong> (<code>Before X &rarr; Now Y</code>), <strong>Non-Destructive Undo</strong>, and iframe-safe <code>localStorage</code> draft auto-save.</li>
+        <li><strong>v3.5.0 (2026-12-20):</strong> Fixed 375px mobile horizontal overflow (<code>.header-actions</code> flex-shrink), fixed <code>Gemini Stealth Essay (2026)</code> era classification bug, unified single-source version tags, added <strong>Precision Span Jump &amp; Inspector Bar</strong> (Prev/Next span navigation), added <code>prefers-reduced-motion</code> support, keyboard-accessible accordion buttons, and automated verification suite (<code>tests/verify.mjs</code>).</li>
         <li><strong>v3.4.0 (2026-10-31):</strong> Added <strong>Grok / Social Creator-Bot &amp; Multimodal Prompt</strong> calibration (<code>&#128172; Grok Social Post (2026)</code> sample, <code>frame.social_hook_aphorism</code>, <code>frame.tribute_contrast_bridge</code>, <code>frame.conversational_neg_range</code>, <code>lex.grok_social_creator</code>, <code>t6.social_post_sandwich</code>, <code>t6.embedded_prompt_block</code>) and added the <strong>Social / Creator Post (X, LinkedIn, Grok)</strong> register to both the Writing Type selector and the <strong>&#9889; Anti-Tell Prompt Shield</strong>.</li>
         <li><strong>v3.3.0 (2026-10-31):</strong> Comprehensive UX/UI &amp; Accessibility overhaul + <strong>2026 Gemini Stealth De-Hyphenated Essay</strong> calibration (<code>t2.stripped_compound_hyphens</code>, period-split negation-reveal, 5-paragraph clone geometry, animated SVG radial score gauge, plain-English headline verdict, 4-bar visual Signal Breakdown chart, clickable Top Matched Phrase chips, collapsible Technical Telemetry drawer, explicit <code>X pts &bull; Y hits</code> tier tiles, and 375px phone responsiveness).</li>
         <li><strong>v3.2.0 (2026-10-31):</strong> Added the interactive <strong>Anti-Tell Prompt Shield</strong> (Standalone Chat Preface wrapper, Google Gem / Custom GPT / LM Studio System Prompt generator, and Dynamic Surgical De-Tell Rewrite Prompt builder from current scan hits).</li>
@@ -1600,7 +1617,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.6.0</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.7.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1646,8 +1663,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "3.6.0";
-const LEXICON_VERSION = "3.6.0";
+const APP_VERSION = "3.7.0";
+const LEXICON_VERSION = "3.7.0";
 const LAST_UPDATED = "2026-12-20";
 const DRAFT_STORAGE_KEY = "aichecker_draft_v3";
 const GENRE_STORAGE_KEY = "aichecker_genre_v3";
@@ -1663,7 +1680,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v3.6.0 Rule Definitions
+// Embedded tells.yaml v3.7.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",
@@ -2619,6 +2636,138 @@ function cleanSafeArtifacts(){
   return { totalCleaned, details };
 }
 
+function loadTextFromFileContent(content, filename){
+  const safeName = filename || "file.txt";
+  if(typeof content !== "string" || content.length === 0){
+    showToast("Import skipped: " + safeName + " is empty");
+    return { ok: false, reason: "empty" };
+  }
+  if(content.length > 2 * 1024 * 1024){
+    showToast("Import rejected: " + safeName + " exceeds 2 MB limit");
+    return { ok: false, reason: "too_large" };
+  }
+  if(content.indexOf("\u0000") !== -1){
+    showToast("Import rejected: " + safeName + " appears to be a binary file");
+    return { ok: false, reason: "binary" };
+  }
+  const inputEl = document.getElementById("input");
+  if(inputEl.value.trim().length > 0){
+    pushUndo(inputEl.value, "Import");
+  }
+  resetBaseline();
+  inputEl.value = content;
+  safeStorageSet(DRAFT_STORAGE_KEY, content);
+  updateWordCountUI(countWords(content));
+  setEditorTab("edit");
+  analyze();
+  showToast("Imported " + safeName + " (" + countWords(content).toLocaleString() + " words)");
+  return { ok: true, words: countWords(content) };
+}
+
+function handleFileObject(file){
+  if(!file) return;
+  if(file.size > 2 * 1024 * 1024){
+    showToast("Import rejected: " + file.name + " exceeds 2 MB limit");
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = () => loadTextFromFileContent(String(reader.result || ""), file.name);
+  reader.onerror = () => showToast("Failed to read " + file.name);
+  reader.readAsText(file);
+}
+
+function buildMarkdownReport(){
+  if(!lastJsonSchema) return "";
+  const data = JSON.parse(lastJsonSchema);
+  const lines = [
+    "# AI Tell Checker Audit Report (v" + APP_VERSION + ")",
+    "",
+    "- **Score:** `" + data.score + " / 100` (`" + data.band.toUpperCase() + "`)",
+    "- **Likely Style Era:** " + data.likely_era,
+    "- **Word Count:** " + data.word_count.toLocaleString(),
+    "- **Generated:** " + new Date().toISOString(),
+    "",
+    "## 6-Tier Breakdown",
+    "| Tier | Points |",
+    "| :--- | ---: |",
+    "| Tier 1 (Chat Artifacts) | " + data.tiers.t1 + " |",
+    "| Tier 2 (Punctuation / Unicode) | " + data.tiers.t2 + " |",
+    "| Tier 3 (AI Vocabulary) | " + data.tiers.t3 + " |",
+    "| Tier 4 (Rhetorical Frames) | " + data.tiers.t4 + " |",
+    "| Tier 5 (Sentence Syntax) | " + data.tiers.t5 + " |",
+    "| Tier 6 (Formatting) | " + data.tiers.t6 + " |",
+    "| Multi-Tier Co-Occurrence Bonus | +" + data.tiers.co_occurrence_bonus + " |",
+    "| Human Voice Counterbalance | " + data.tiers.human + " |",
+    "",
+    "## Telemetry (Per 1,000 Words)",
+    "- Em-Dash Rate: `" + data.telemetry_per_1k.em_dash_rate + "/1k`",
+    "- Colon/Semicolon Pivots: `" + data.telemetry_per_1k.colon_semicolon_pivot_rate + "/1k`",
+    "- Mixed Curly/Straight Quotes: `" + (data.telemetry_per_1k.mixed_quotes ? "Yes" : "No") + "`",
+    "- Classic 8-Word Rate: `" + data.telemetry_per_1k.classic_8_word_rate + "/1k`",
+    "- Participial Clauses: `" + data.telemetry_per_1k.participial_clause_rate + "/1k`",
+    "- Paired `adj, adj + noun`: `" + data.telemetry_per_1k.paired_adjective_noun_rate + "/1k`",
+    "- Nominalizations: `" + data.telemetry_per_1k.nominalization_rate + "/1k`",
+    "",
+    "## Matched Evidence Spans (" + data.findings.length + " shown)"
+  ];
+  if(data.findings.length === 0){
+    lines.push("- No high-density AI tells matched.");
+  } else {
+    data.findings.forEach((f, idx) => {
+      const tLabel = f.tier === -1 ? "Human" : "T" + f.tier;
+      lines.push((idx + 1) + ". **[" + tLabel + " / " + f.rule_id + "]** `" + String(f.text || "").replace(/`/g, "'") + "` — *" + f.era + "* (" + f.source + ")");
+    });
+  }
+  lines.push("", "---", "*Generated 100% locally by AI Tell Checker v" + APP_VERSION + " — Stylistic evidence, never proof of authorship.*");
+  return lines.join("\n");
+}
+
+function buildHtmlReport(){
+  if(!lastJsonSchema) return "";
+  const data = JSON.parse(lastJsonSchema);
+  const annotatedHtml = document.getElementById("annotatedView").innerHTML || escapeHtml(document.getElementById("input").value || "");
+  const rowsHtml = data.findings.map((f, idx) => {
+    const tLabel = f.tier === -1 ? "Human" : "Tier " + f.tier;
+    return "<tr><td>" + (idx + 1) + "</td><td><code>" + escapeHtml(tLabel) + "</code></td><td><code>" + escapeHtml(f.rule_id) + "</code></td><td>" + escapeHtml(f.text) + "</td><td>" + escapeHtml(f.era) + "</td><td>" + escapeHtml(f.source) + "</td></tr>";
+  }).join("");
+  return "<!DOCTYPE html><html lang=\"en\"><head><meta charset=\"UTF-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\">" +
+    "<title>AI Tell Checker Audit Report v" + escapeHtml(APP_VERSION) + "</title>" +
+    "<style>body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#0d1117;color:#f0ede6;max-width:980px;margin:0 auto;padding:28px 18px;line-height:1.6;}" +
+    "h1,h2{color:#e0a43b;} .meta{display:flex;gap:12px;flex-wrap:wrap;margin:12px 0 20px;} .pill{background:#151b23;border:1px solid #293445;padding:6px 12px;border-radius:999px;font-family:monospace;font-size:13px;}" +
+    ".box{background:#151b23;border:1px solid #293445;border-radius:10px;padding:16px;white-space:pre-wrap;word-break:break-word;margin-bottom:20px;}" +
+    "table{width:100%;border-collapse:collapse;font-size:13px;} th,td{border-bottom:1px solid #293445;padding:8px 10px;text-align:left;vertical-align:top;} th{color:#e0a43b;background:#090d12;}" +
+    ".hl-t1{background:rgba(179,136,235,.35);border-bottom:2px solid #b388eb;padding:1px 3px;} .hl-t2{background:rgba(77,196,212,.28);border-bottom:2px solid #4dc4d4;padding:1px 3px;} .hl-t3{background:rgba(223,91,67,.30);border-bottom:2px solid #ff8770;padding:1px 3px;} .hl-t4{background:rgba(224,164,59,.28);border-bottom:2px solid #e0a43b;padding:1px 3px;} .hl-t5{background:rgba(94,158,255,.25);border-bottom:2px dashed #5e9eff;padding:1px 3px;} .hl-t6{background:rgba(180,192,207,.22);border-bottom:2px dotted #b4c0cf;padding:1px 3px;} .hl-hum{background:rgba(91,189,126,.26);border-bottom:2px solid #5bbd7e;padding:1px 3px;}" +
+    "</style></head><body>" +
+    "<h1>AI Tell Checker Audit Report (v" + escapeHtml(APP_VERSION) + ")</h1>" +
+    "<div class=\"meta\"><span class=\"pill\">Score: " + data.score + " / 100 (" + escapeHtml(data.band.toUpperCase()) + ")</span>" +
+    "<span class=\"pill\">Era: " + escapeHtml(data.likely_era) + "</span>" +
+    "<span class=\"pill\">Words: " + data.word_count.toLocaleString() + "</span></div>" +
+    "<h2>Annotated Passage</h2><div class=\"box\">" + annotatedHtml + "</div>" +
+    "<h2>Matched Evidence Spans (" + data.findings.length + ")</h2>" +
+    "<table><thead><tr><th>#</th><th>Tier</th><th>Rule ID</th><th>Matched Span</th><th>Era</th><th>Source</th></tr></thead><tbody>" +
+    (rowsHtml || "<tr><td colspan=\"6\">No high-density AI tells matched.</td></tr>") +
+    "</tbody></table>" +
+    "<p style=\"margin-top:20px;font-size:12px;color:#b4c0cf;\">Generated 100% locally by AI Tell Checker v" + escapeHtml(APP_VERSION) + ". Stylistic evidence, never proof of authorship.</p>" +
+    "</body></html>";
+}
+
+function downloadFile(content, filename, mimeType){
+  try{
+    const blob = new Blob([content], { type: mimeType });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+    showToast("Downloaded " + filename);
+  }catch(e){
+    copyTextFallback(content, filename);
+  }
+}
+
 function animateScore(target){
   const el = document.getElementById("probNum");
   const reducedMotion = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -3289,6 +3438,36 @@ document.getElementById("clearBtn").addEventListener("click", () => {
 document.getElementById("undoBtn").addEventListener("click", performUndo);
 document.getElementById("cleanArtifactsBtn").addEventListener("click", cleanSafeArtifacts);
 document.getElementById("pinBaselineBtn").addEventListener("click", pinCurrentBaseline);
+document.getElementById("importFileBtn").addEventListener("click", () => {
+  document.getElementById("fileImportInput").click();
+});
+document.getElementById("fileImportInput").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  if(f) handleFileObject(f);
+  e.target.value = "";
+});
+const inputDropZone = document.getElementById("input");
+inputDropZone.addEventListener("dragover", (e) => {
+  e.preventDefault();
+  inputDropZone.classList.add("drag-over");
+});
+inputDropZone.addEventListener("dragleave", () => {
+  inputDropZone.classList.remove("drag-over");
+});
+inputDropZone.addEventListener("drop", (e) => {
+  e.preventDefault();
+  inputDropZone.classList.remove("drag-over");
+  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+  if(f) handleFileObject(f);
+});
+document.getElementById("exportMdBtn").addEventListener("click", () => {
+  const md = buildMarkdownReport();
+  if(md) downloadFile(md, "ai-tell-audit-v" + APP_VERSION + ".md", "text/markdown;charset=utf-8");
+});
+document.getElementById("exportHtmlBtn").addEventListener("click", () => {
+  const htmlRep = buildHtmlReport();
+  if(htmlRep) downloadFile(htmlRep, "ai-tell-audit-v" + APP_VERSION + ".html", "text/html;charset=utf-8");
+});
 document.getElementById("tabEditBtn").addEventListener("click", () => setEditorTab("edit"));
 document.getElementById("tabHighlightBtn").addEventListener("click", () => {
   if(countWords(document.getElementById("input").value) > 0 && document.getElementById("results").style.display === "none"){
@@ -3551,6 +3730,22 @@ document.getElementById("shieldOverlay").addEventListener("click", (e) => {
 document.addEventListener("keydown", (e) => {
   if(e.key === "Escape"){
     closeAllModals();
+  } else if(e.altKey && !e.ctrlKey && !e.metaKey){
+    const k = (e.key || "").toLowerCase();
+    if(k === "h"){
+      e.preventDefault();
+      const isHl = document.getElementById("tabHighlightBtn").classList.contains("active");
+      if(!isHl && countWords(document.getElementById("input").value) > 0 && document.getElementById("results").style.display === "none"){
+        analyze();
+      }
+      setEditorTab(isHl ? "edit" : "highlight");
+    } else if(k === "c"){
+      e.preventDefault();
+      cleanSafeArtifacts();
+    } else if(k === "s"){
+      e.preventDefault();
+      openShieldModal("wrap");
+    }
   }
 });
 
