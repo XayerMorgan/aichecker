@@ -1,0 +1,285 @@
+#!/usr/bin/env node
+/**
+ * AI Tell Checker — Headless Verification & Benchmark Suite
+ * Runs the real <script> from index.html inside a lightweight deterministic DOM shim.
+ * Zero external dependencies. Exit code 0 = all assertions pass.
+ */
+import fs from "node:fs";
+import path from "node:path";
+import vm from "node:vm";
+import { performance } from "node:perf_hooks";
+
+const ROOT = process.cwd();
+const htmlPath = path.join(ROOT, "index.html");
+const html = fs.readFileSync(htmlPath, "utf8");
+
+// Extract inline <script>
+const scriptMatches = [...html.matchAll(/<script>([\s\S]*?)<\/script>/g)];
+if (scriptMatches.length === 0) {
+  console.error("FAIL: No <script> block found in index.html");
+  process.exit(1);
+}
+const scriptCode = scriptMatches.map(m => m[1]).join("\n");
+
+// Lightweight deterministic DOM shim
+function makeEl(id = "") {
+  const classes = new Set();
+  const attrs = new Map();
+  const listeners = new Map();
+  const el = {
+    id,
+    tagName: "DIV",
+    value: "",
+    textContent: "",
+    _innerHTML: "",
+    get innerHTML() { return this._innerHTML; },
+    set innerHTML(v) { this._innerHTML = String(v); },
+    style: {},
+    children: [],
+    dataset: {},
+    title: "",
+    type: "",
+    className: "",
+    selectionStart: 0,
+    selectionEnd: 0,
+    classList: {
+      add: (...c) => c.forEach(x => classes.add(x)),
+      remove: (...c) => c.forEach(x => classes.delete(x)),
+      toggle: (c, force) => {
+        if (force === undefined) {
+          if (classes.has(c)) { classes.delete(c); return false; }
+          classes.add(c); return true;
+        }
+        if (force) classes.add(c); else classes.delete(c);
+        return !!force;
+      },
+      contains: (c) => classes.has(c)
+    },
+    setAttribute: (k, v) => attrs.set(k, String(v)),
+    getAttribute: (k) => attrs.get(k) ?? null,
+    addEventListener: (ev, fn) => {
+      if (!listeners.has(ev)) listeners.set(ev, []);
+      listeners.get(ev).push(fn);
+    },
+    dispatchEvent: (ev) => {
+      const fns = listeners.get(ev.type || ev) || [];
+      fns.forEach(fn => fn(typeof ev === "string" ? { type: ev, target: el, preventDefault() {} } : ev));
+    },
+    click() { this.dispatchEvent("click"); },
+    focus() {},
+    select() {},
+    scrollIntoView() {},
+    appendChild(child) { this.children.push(child); return child; },
+    removeChild(child) { this.children = this.children.filter(c => c !== child); return child; },
+    querySelector: () => makeEl("qs"),
+    querySelectorAll: () => []
+  };
+  return el;
+}
+
+const elements = new Map();
+function getEl(id) {
+  if (!elements.has(id)) elements.set(id, makeEl(id));
+  return elements.get(id);
+}
+
+// Pre-seed default values matching index.html
+getEl("genreSelect").value = "web";
+getEl("shieldGenre").value = "fiction";
+getEl("shieldDensity").value = "compact";
+
+const docListeners = new Map();
+const documentShim = {
+  getElementById: (id) => getEl(id),
+  createElement: (tag) => { const e = makeEl(tag); e.tagName = tag.toUpperCase(); return e; },
+  querySelector: () => makeEl("qs"),
+  querySelectorAll: () => [],
+  body: makeEl("body"),
+  addEventListener: (ev, fn) => {
+    if (!docListeners.has(ev)) docListeners.set(ev, []);
+    docListeners.get(ev).push(fn);
+  },
+  execCommand: () => true
+};
+
+const localStorageMap = new Map();
+const sandbox = {
+  console,
+  Math,
+  Date,
+  RegExp,
+  Array,
+  Object,
+  String,
+  Number,
+  Boolean,
+  Set,
+  Map,
+  JSON,
+  Error,
+  performance,
+  document: documentShim,
+  window: {
+    matchMedia: () => ({ matches: false }),
+    localStorage: {
+      getItem: (k) => localStorageMap.has(k) ? localStorageMap.get(k) : null,
+      setItem: (k, v) => localStorageMap.set(k, String(v)),
+      removeItem: (k) => localStorageMap.delete(k)
+    }
+  },
+  navigator: { clipboard: null },
+  setTimeout: (fn) => { return 0; },
+  clearTimeout: () => {},
+  requestAnimationFrame: (fn) => { fn(performance.now() + 500); return 0; },
+  cancelAnimationFrame: () => {},
+  DOMParser: class { parseFromString() { return { querySelectorAll: () => [], body: { textContent: "" } }; } }
+};
+sandbox.localStorage = sandbox.window.localStorage;
+sandbox.globalThis = sandbox;
+
+const ctx = vm.createContext(sandbox);
+const tBoot0 = performance.now();
+vm.runInContext(scriptCode, ctx, { filename: "index.html" });
+// Expose top-level const/let helpers into sandbox via wrapper
+const api = vm.runInContext(`({
+  LEXICON_VERSION: typeof LEXICON_VERSION !== "undefined" ? LEXICON_VERSION : null,
+  LAST_UPDATED: typeof LAST_UPDATED !== "undefined" ? LAST_UPDATED : null,
+  RULES: typeof RULES !== "undefined" ? RULES : [],
+  analyze,
+  countWords,
+  buildAnnotatedHtml,
+  buildShieldPrompt,
+  openShieldModal,
+  focusSpan,
+  getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
+  getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
+  getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
+  samples: {
+    grok: typeof SAMPLE_GROK_POST !== "undefined" ? SAMPLE_GROK_POST : "",
+    taco: typeof SAMPLE_GEMINI_TACO !== "undefined" ? SAMPLE_GEMINI_TACO : "",
+    stealth: typeof SAMPLE_GEMINI_STEALTH !== "undefined" ? SAMPLE_GEMINI_STEALTH : "",
+    ai2026: typeof SAMPLE_2026_AI !== "undefined" ? SAMPLE_2026_AI : "",
+    ai2024: typeof SAMPLE_2024_ARTIFACT !== "undefined" ? SAMPLE_2024_ARTIFACT : "",
+    human1776: typeof SAMPLE_HUMAN_1776 !== "undefined" ? SAMPLE_HUMAN_1776 : ""
+  }
+})`, ctx);
+const bootMs = performance.now() - tBoot0;
+
+let passed = 0;
+let failed = 0;
+function assert(cond, msg) {
+  if (cond) {
+    passed++;
+  } else {
+    failed++;
+    console.error("  FAIL:", msg);
+  }
+}
+
+console.log(`=== AI Tell Checker Verification Suite (v${api.LEXICON_VERSION}) ===`);
+console.log(`Boot & parse time: ${bootMs.toFixed(2)} ms | Rules loaded: ${api.RULES.length} | index.html size: ${(html.length / 1024).toFixed(1)} KB`);
+
+function runScan(text, genre = "web") {
+  getEl("input").value = text;
+  getEl("genreSelect").value = genre;
+  const t0 = performance.now();
+  api.analyze();
+  const ms = performance.now() - t0;
+  const jsonStr = api.getLastJson();
+  const parsed = jsonStr ? JSON.parse(jsonStr) : null;
+  return { ms, parsed, annotated: getEl("annotatedView").innerHTML };
+}
+
+// 1. Calibration sample checks
+const sampleExpectations = [
+  { name: "Grok Social Post (2026)", text: api.samples.grok, genre: "social", min: 75, max: 100, eraSub: "Grok" },
+  { name: "Gemini Taco Story (2026 AI)", text: api.samples.taco, genre: "narrative", min: 80, max: 100, eraSub: "2026+" },
+  { name: "Gemini Stealth Essay (2026)", text: api.samples.stealth, genre: "web", min: 75, max: 100, eraSub: "2026+" },
+  { name: "2026 AI Essay", text: api.samples.ai2026, genre: "web", min: 85, max: 100, eraSub: "2026+" },
+  { name: "2024 GPT-4 + Chat Residue", text: api.samples.ai2024, genre: "web", min: 90, max: 100, eraSub: "2023" },
+  { name: "1776 Human Control", text: api.samples.human1776, genre: "oratory", min: 0, max: 15, eraSub: "Human" }
+];
+
+console.log("\n[1] Calibration Samples:");
+for (const s of sampleExpectations) {
+  const res = runScan(s.text, s.genre);
+  const sc = res.parsed?.score ?? -1;
+  const era = res.parsed?.likely_era ?? "";
+  console.log(`  - ${s.name}: score=${sc}/100, words=${res.parsed?.word_count}, era="${era}", time=${res.ms.toFixed(2)}ms`);
+  assert(sc >= s.min && sc <= s.max, `${s.name} score ${sc} outside [${s.min}, ${s.max}]`);
+  assert(era.includes(s.eraSub), `${s.name} era "${era}" missing "${s.eraSub}"`);
+}
+
+// 2. Hostile Inputs
+console.log("\n[2] Hostile Input Torture Tests:");
+
+// Empty input
+getEl("input").value = "   \n\t  ";
+api.analyze();
+assert(getEl("results").style.display === "none", "Empty input hides results");
+assert(getEl("inputErrorBox").classList.contains("show"), "Empty input shows alert box");
+
+// Short text (<150 words)
+const shortRes = runScan("This matters because it is not simply a tool; it serves as a cornerstone.", "web");
+assert(shortRes.parsed.word_count < 150, "Short text word count < 150");
+assert(shortRes.parsed.likely_era.includes("<150w"), `Short text should withhold era, got "${shortRes.parsed.likely_era}"`);
+assert(getEl("caveatBox").classList.contains("show"), "Short text shows caveat warning");
+
+// XSS / HTML injection resilience
+const xssText = `Certainly! Here is <script>alert("xss")</script> and <img src=x onerror=alert(1)> in [Company Name]. This matters because it is not simply <b>bold</b>.`;
+const xssRes = runScan(xssText, "web");
+assert(!xssRes.annotated.includes("<script>"), "XSS <script> escaped in annotatedView");
+assert(!xssRes.annotated.includes("<img "), "XSS <img> escaped in annotatedView");
+assert(xssRes.parsed.score >= 90, "Tier 1 artifact still triggers 90+ floor on hostile HTML");
+
+// Unicode stress (U+202F + ZWSP + emojis)
+const uniText = "Hello\u202Fworld\u200B test — one — two — three 🚀✨ " + "word ".repeat(160);
+const uniRes = runScan(uniText, "web");
+assert(uniRes.annotated.includes("[U+202F]"), "U+202F highlighted visibly");
+assert(uniRes.annotated.includes("[ZWSP]"), "ZWSP highlighted visibly");
+
+// Huge 10,000-word payload performance
+const hugeText = (api.samples.taco + "\n\n").repeat(29); // ~10,300 words
+const hugeRes = runScan(hugeText, "narrative");
+console.log(`  - 10k-word stress test: words=${hugeRes.parsed.word_count}, score=${hugeRes.parsed.score}, time=${hugeRes.ms.toFixed(2)}ms`);
+assert(hugeRes.parsed.word_count >= 10000, "Huge payload >= 10,000 words");
+assert(hugeRes.ms < 1500, `Huge payload took ${hugeRes.ms.toFixed(1)}ms (budget <1500ms)`);
+
+// Prompt Shield modes
+api.openShieldModal("wrap");
+const wrapOut = getEl("shieldOutput").value;
+assert(wrapOut.includes("ANTI-TELL"), "Shield wrap mode generates directive");
+api.openShieldModal("system");
+const sysOut = getEl("shieldOutput").value;
+assert(sysOut.includes("<writing_style_protocol"), "Shield system mode generates protocol");
+api.openShieldModal("rewrite");
+const rwOut = getEl("shieldOutput").value;
+assert(rwOut.includes("Rewrite the passage below"), "Shield rewrite mode generates surgical rewrite");
+
+// 3. Metadata, Version Sync, Span Jump & A11y checks
+console.log("\n[3] Static Integrity, Version Sync, Span Jump & A11y:");
+const ver = api.LEXICON_VERSION;
+const titleMatch = html.match(/<title>([\s\S]*?)<\/title>/);
+const titleStr = titleMatch ? titleMatch[1] : "";
+const hasReducedMotion = html.includes("prefers-reduced-motion");
+assert(titleStr.includes("v" + ver), `<title> "${titleStr}" must match v${ver}`);
+assert(html.includes(`id="versionTag">v${ver}`), `#versionTag must display v${ver}`);
+assert(html.includes(`tells.yaml v${ver}`), `Help/footer must reference tells.yaml v${ver}`);
+assert(!html.includes("tells.yaml v3.1.0"), "No stale tells.yaml v3.1.0 references");
+assert(!html.includes("Spec v3.3"), "No stale Spec v3.3 references");
+assert(hasReducedMotion, "prefers-reduced-motion media query present");
+assert(html.includes('<button type=\\"button\\" class=\\"cat-head\\"'), "Category headers are keyboard-focusable <button> elements");
+
+// Span jump test on Gemini Taco Story
+runScan(api.samples.taco, "narrative");
+const spans = api.getRenderedSpans();
+assert(spans.length >= 10, `Expected >=10 rendered spans on Taco Story, got ${spans.length}`);
+api.focusSpan(0);
+assert(getEl("spanCounterLabel").textContent === `1 / ${spans.length}`, `Span inspector counter expected "1 / ${spans.length}", got "${getEl("spanCounterLabel").textContent}"`);
+assert(getEl("spanInspectorMeta").innerHTML.includes(spans[0].rule_id), "Span inspector meta displays focused rule_id");
+
+console.log(`  - <title>: "${titleStr}"`);
+console.log(`  - prefers-reduced-motion: ${hasReducedMotion} | renderedSpans: ${spans.length}`);
+
+console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
+process.exit(failed > 0 ? 1 : 0);

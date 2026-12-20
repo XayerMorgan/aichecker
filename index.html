@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v3.3 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v3.5.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -60,10 +60,13 @@
     display:flex;
     justify-content:space-between;
     align-items:flex-start;
-    gap:18px;
+    gap:16px;
     flex-wrap:wrap;
   }
-  .brand-row{display:flex;align-items:center;gap:12px;margin-bottom:6px;}
+  header > div{min-width:0;}
+  header > div:first-child{flex:1 1 320px;}
+  .brand-row{display:flex;align-items:center;gap:12px;margin-bottom:6px;min-width:0;}
+  .brand-row > div{min-width:0;}
   .brand-icon{
     width:40px;height:40px;
     border-radius:10px;
@@ -91,7 +94,7 @@
     border:1px solid var(--panel-line);
     padding:4px 10px;border-radius:999px;
   }
-  .header-actions{display:flex;gap:10px;align-items:center;flex-shrink:0;flex-wrap:wrap;}
+  .header-actions{display:flex;gap:10px;align-items:center;flex-shrink:1;flex-wrap:wrap;max-width:100%;}
   .icon-btn{
     background:rgba(224,164,59,.12);
     border:1px solid rgba(224,164,59,.45);
@@ -119,14 +122,15 @@
     border-radius:999px;
     align-self:center;
   }
-  .grid{display:grid;grid-template-columns:1fr 1.12fr;gap:22px;align-items:start;}
-  @media (max-width:980px){.grid{grid-template-columns:1fr;}}
+  .grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:22px;align-items:start;}
+  @media (max-width:980px){.grid{grid-template-columns:minmax(0,1fr);}}
   .panel{
     background:linear-gradient(180deg, var(--panel) 0%, #121720 100%);
     border:1px solid var(--panel-line);
     border-radius:12px;
     padding:20px;
     box-shadow:0 12px 32px rgba(0,0,0,.28);
+    min-width:0;
   }
   .panel-head-row{
     display:flex;
@@ -156,6 +160,7 @@
     font-size:13px;
     padding:6px 10px;
     min-height:36px;
+    max-width:100%;
   }
   textarea{
     width:100%;
@@ -216,6 +221,42 @@
   .hl-t5{background:rgba(94,158,255,.25);color:#d9ecff;border-bottom:2px dashed var(--blue);padding:1px 3px;border-radius:3px;}
   .hl-t6{background:rgba(180,192,207,.22);color:#e6ebf2;border-bottom:2px dotted var(--ink-dim);padding:1px 3px;border-radius:3px;}
   .hl-hum{background:rgba(91,189,126,.26);color:#d4f5dd;border-bottom:2px solid var(--green);padding:1px 4px;border-radius:3px;}
+  .annotated-box span[data-span-idx]{cursor:pointer;transition:box-shadow .15s ease, outline-color .15s ease;}
+  .annotated-box span.hl-active{
+    outline:2px solid #fff;
+    outline-offset:2px;
+    box-shadow:0 0 0 4px rgba(224,164,59,.45);
+    border-radius:4px;
+  }
+  .span-inspector-bar{
+    display:none;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    flex-wrap:wrap;
+    background:var(--panel-elev);
+    border:1px solid rgba(224,164,59,.4);
+    border-radius:8px;
+    padding:8px 12px;
+    margin-bottom:8px;
+    font-size:12.5px;
+  }
+  .span-inspector-bar.active{display:flex;}
+  .span-inspector-meta{flex:1;min-width:180px;line-height:1.4;}
+  .span-inspector-meta strong{color:var(--amber);font-family:var(--mono);font-size:12px;}
+  .span-inspector-nav{display:inline-flex;align-items:center;gap:6px;flex-shrink:0;}
+  .span-nav-btn{
+    background:var(--panel-deep);
+    color:var(--ink);
+    border:1px solid var(--panel-line);
+    border-radius:5px;
+    padding:4px 9px;
+    min-height:30px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .span-nav-btn:hover{border-color:var(--amber);color:var(--amber);}
 
   .view-tabs{
     display:inline-flex;
@@ -745,7 +786,12 @@
   /* Categories list */
   .cat{border-top:1px solid var(--panel-line);padding:12px 0;}
   .cat:first-of-type{border-top:none;padding-top:4px;}
-  .cat-head{display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:10px;}
+  .cat-head{
+    display:flex;justify-content:space-between;align-items:center;cursor:pointer;gap:10px;
+    width:100%;background:transparent;border:none;color:inherit;text-align:left;padding:4px 0;
+    font-family:inherit;border-radius:6px;
+  }
+  .cat-head:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .cat-head:hover .cat-name{color:var(--amber);}
   .cat-name-box{display:flex;align-items:center;gap:8px;flex-wrap:wrap;}
   .cat-name{font-size:14px;font-weight:650;}
@@ -790,7 +836,11 @@
     padding:8px 11px;
     margin-bottom:6px;
     color:var(--ink);
+    transition:border-color .15s ease;
   }
+  .hit.clickable{cursor:pointer;}
+  .hit.clickable:hover{border-color:var(--amber);}
+  .hit.clickable:focus-visible{outline:2px solid var(--amber);outline-offset:2px;}
   .hit-meta{
     display:flex;
     justify-content:space-between;
@@ -810,6 +860,8 @@
     border:1px solid var(--panel-line);
     border-radius:12px;
     padding:20px;
+    min-width:0;
+    overflow:hidden;
   }
   .study-table-wrap{overflow-x:auto;margin-top:12px;}
   .study-table{
@@ -951,11 +1003,26 @@
   }
 
   @media (max-width:480px){
-    .wrap{padding:16px 12px 48px;}
-    .panel{padding:15px;}
-    h1{font-size:22px;}
+    .wrap{padding:14px 12px 48px;}
+    .panel{padding:14px;}
+    .ref-section{padding:14px;}
+    h1{font-size:21px;}
+    .eyebrow{font-size:10.5px;letter-spacing:.04em;word-break:break-word;}
+    .sub{font-size:14px;}
+    .header-actions{width:100%;}
+    .header-actions .icon-btn{flex:1 1 auto;justify-content:center;font-size:12.5px;padding:8px 10px;}
+    .genre-select{width:100%;}
     .toolbar-primary button{flex:1 1 auto;justify-content:center;}
     .wc-pill{width:100%;justify-content:center;margin-left:0;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{
+      animation-duration:0.01ms !important;
+      animation-iteration-count:1 !important;
+      transition-duration:0.01ms !important;
+      scroll-behavior:auto !important;
+    }
   }
 
   .toast{
@@ -987,7 +1054,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.4</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.5.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -999,7 +1066,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v3.4.0 &bull; Lexicon 2026-10</span>
+      <span class="version-tag" id="versionTag">v3.5.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1028,6 +1095,14 @@
       </div>
 
       <textarea id="input" aria-label="Passage to analyze" placeholder="Paste or type your passage here (150+ words recommended for a stable rate score)..."></textarea>
+      <div id="spanInspectorBar" class="span-inspector-bar" role="status" aria-live="polite">
+        <div class="span-inspector-meta" id="spanInspectorMeta">Click any highlighted span or signal chip to inspect its rule &amp; source.</div>
+        <div class="span-inspector-nav">
+          <button type="button" class="span-nav-btn" id="prevSpanBtn" aria-label="Previous highlighted span">&#9664; Prev</button>
+          <span style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);" id="spanCounterLabel">0 / 0</span>
+          <button type="button" class="span-nav-btn" id="nextSpanBtn" aria-label="Next highlighted span">Next &#9654;</button>
+        </div>
+      </div>
       <div id="annotatedView" class="annotated-box" aria-live="polite"></div>
 
       <div id="inputErrorBox" class="input-alert" role="alert" aria-live="assertive">
@@ -1084,6 +1159,10 @@
           <span class="empty-step">1. Paste 150+ words</span>
           <span class="empty-step">2. Press Analyze Text</span>
           <span class="empty-step">3. Inspect highlighted tells</span>
+        </div>
+        <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:16px;">
+          <button type="button" class="secondary" id="emptyTryAiBtn">&#127790; Try 2026 AI Sample</button>
+          <button type="button" class="secondary" id="emptyTryHumanBtn">&#128220; Try 1776 Human Control</button>
         </div>
       </div>
 
@@ -1222,7 +1301,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v3.3):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v3.5.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1298,7 +1377,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v3.4.0</strong> (tells.yaml v3.4.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v3.5.0</strong> (tells.yaml v3.5.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1309,7 +1388,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.1.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.5.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1452,7 +1531,7 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.1.0)</h3>
+      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.5.0)</h3>
       <div class="rule-search-bar">
         <input type="text" id="ruleSearchInput" class="rule-search-input" placeholder="Filter rules by ID, keyword, era (e.g. '2026', 'Gemini', 'delve', 'Tier 4')...">
       </div>
@@ -1494,7 +1573,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.2</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.5.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1540,8 +1619,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const LEXICON_VERSION = "3.4.0";
-const LAST_UPDATED = "2026-10-31";
+const APP_VERSION = "3.5.0";
+const LEXICON_VERSION = "3.5.0";
+const LAST_UPDATED = "2026-12-20";
 
 const GENRE_BASELINES = {
   web:       { emDash: 3.14, classic8: 0.44, nom: 28.0, part: 3.5, adjPair: 4.5, r3: 6.5 },
@@ -1554,7 +1634,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v3.1.0 Rule Definitions
+// Embedded tells.yaml v3.5.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",
@@ -1839,7 +1919,7 @@ function analyzePunctuationAndTypography(rawText, words, baselineRate){
       tier: 2,
       cat: "t2",
       rule_id: "t2.stripped_compound_hyphens",
-      era: "2025-26+ Stealth / No-Dash Evasion",
+      era: "2026+ Gemini / Stealth No-Dash Evasion",
       source: "Detection Reference Tier 2 (Hyphen-Stripping Evasion Artifact)"
     });
   }
@@ -2197,7 +2277,13 @@ function analyzeTier6Formatting(text, words){
   return { points: pts, hits: hits };
 }
 
+let renderedSpans = [];
+let activeSpanIdx = -1;
+let lastFocusedBeforeModal = null;
+
 function buildAnnotatedHtml(rawText, findings){
+  renderedSpans = [];
+  activeSpanIdx = -1;
   if(!rawText) return "";
   const spans = findings.filter(f => typeof f.start === "number" && f.end > f.start).map(f => {
     const cls = f.tier === 1 ? "hl-t1"
@@ -2209,6 +2295,11 @@ function buildAnnotatedHtml(rawText, findings){
     return {
       start: f.start,
       end: f.end,
+      tier: f.tier,
+      rule_id: f.rule_id,
+      era: f.era || "",
+      source: f.source || "",
+      term: f.term || rawText.slice(f.start, f.end),
       priority: f.tier === 1 ? 10 : (f.tier > 0 ? 7 - f.tier : 1),
       cls: cls,
       label: "[" + f.rule_id + "] " + (f.era || "") + " — " + f.source
@@ -2229,10 +2320,11 @@ function buildAnnotatedHtml(rawText, findings){
       lastEnd = s.end;
     }
   });
+  renderedSpans = accepted;
 
   let out = "";
   let cursor = 0;
-  accepted.forEach(s => {
+  accepted.forEach((s, idx) => {
     if(s.start > cursor){
       out += escapeHtml(rawText.slice(cursor, s.start));
     }
@@ -2240,13 +2332,61 @@ function buildAnnotatedHtml(rawText, findings){
     const displaySlice = rawSlice === "\u202F" ? "[U+202F]"
       : /^[\u200B-\u200F\u2060\uFEFF]$/.test(rawSlice) ? "[ZWSP]"
       : escapeHtml(rawSlice);
-    out += "<span class=\"" + s.cls + "\" title=\"" + escapeHtml(s.label) + "\">" + displaySlice + "</span>";
+    out += "<span class=\"" + s.cls + "\" data-span-idx=\"" + idx + "\" data-rule-id=\"" + escapeHtml(s.rule_id) + "\" tabindex=\"0\" role=\"button\" title=\"" + escapeHtml(s.label) + "\">" + displaySlice + "</span>";
     cursor = s.end;
   });
   if(cursor < rawText.length){
     out += escapeHtml(rawText.slice(cursor));
   }
   return out;
+}
+
+function updateSpanInspector(idx){
+  const metaEl = document.getElementById("spanInspectorMeta");
+  const counterEl = document.getElementById("spanCounterLabel");
+  if(!metaEl || !counterEl) return;
+  const total = renderedSpans.length;
+  if(total === 0){
+    counterEl.textContent = "0 / 0";
+    metaEl.textContent = "No highlighted spans in this passage.";
+    return;
+  }
+  if(idx < 0 || idx >= total){
+    counterEl.textContent = "0 / " + total;
+    metaEl.textContent = "Click any highlighted span or signal chip to inspect its rule & source.";
+    return;
+  }
+  const s = renderedSpans[idx];
+  counterEl.textContent = (idx + 1) + " / " + total;
+  const tLabel = s.tier === -1 ? "Human (-3pt)" : "Tier " + s.tier;
+  metaEl.innerHTML = "<strong>[" + escapeHtml(s.rule_id) + "]</strong> (" + tLabel + " &bull; " + escapeHtml(s.era) + ") &mdash; " + escapeHtml(s.source);
+}
+
+function focusSpan(idx){
+  if(renderedSpans.length === 0) return;
+  const safeIdx = ((idx % renderedSpans.length) + renderedSpans.length) % renderedSpans.length;
+  activeSpanIdx = safeIdx;
+  setEditorTab("highlight");
+  const box = document.getElementById("annotatedView");
+  const prev = box.querySelector ? box.querySelector("span.hl-active") : null;
+  if(prev && prev.classList) prev.classList.remove("hl-active");
+  const target = box.querySelector ? box.querySelector("span[data-span-idx=\"" + safeIdx + "\"]") : null;
+  if(target && target.classList){
+    target.classList.add("hl-active");
+    if(target.scrollIntoView) target.scrollIntoView({ behavior:"smooth", block:"center" });
+  } else if(box.scrollIntoView){
+    box.scrollIntoView({ behavior:"smooth", block:"nearest" });
+  }
+  updateSpanInspector(safeIdx);
+}
+
+function findSpanIndexForHit(hit){
+  if(!hit || renderedSpans.length === 0) return -1;
+  let idx = renderedSpans.findIndex(s => s.start === hit.start && s.end === hit.end);
+  if(idx !== -1) return idx;
+  idx = renderedSpans.findIndex(s => s.rule_id === hit.rule_id && (s.term || "").toLowerCase() === (hit.term || "").toLowerCase());
+  if(idx !== -1) return idx;
+  return renderedSpans.findIndex(s => s.rule_id === hit.rule_id);
 }
 
 let lastSummary = "";
@@ -2256,6 +2396,11 @@ let currentShieldMode = "wrap";
 
 function animateScore(target){
   const el = document.getElementById("probNum");
+  const reducedMotion = typeof window !== "undefined" && window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(reducedMotion){
+    el.textContent = target;
+    return;
+  }
   const duration = 380;
   const startTime = performance.now();
   function step(now){
@@ -2503,8 +2648,8 @@ function analyze(){
   allFindings.forEach(f => {
     if(!f.era) return;
     if(f.era.indexOf("Grok") !== -1 || f.era.indexOf("Creator-Bot") !== -1) eraVotes["2025–26+ Grok / Social Creator-Bot"] += 3.5;
-    if(f.era.indexOf("2026") !== -1 || f.era.indexOf("Gemini") !== -1) eraVotes["2026+ Gemini 3 / Opus 5.5 / GPT-6"] += 3;
-    if(f.era.indexOf("2025") !== -1 && f.era.indexOf("Grok") === -1) eraVotes["2025–26 GPT-5 Style"] += 2.5;
+    if((f.era.indexOf("2026") !== -1 || f.era.indexOf("Gemini") !== -1 || f.era.indexOf("2025-26+") !== -1) && f.era.indexOf("Grok") === -1 && f.era.indexOf("Creator-Bot") === -1) eraVotes["2026+ Gemini 3 / Opus 5.5 / GPT-6"] += 3;
+    if(f.era.indexOf("GPT-5") !== -1 || (f.era.indexOf("2025") !== -1 && f.era.indexOf("Grok") === -1 && f.era.indexOf("Gemini") === -1 && f.era.indexOf("2026") === -1 && f.era.indexOf("2025-26+") === -1)) eraVotes["2025–26 GPT-5 Style"] += 2.5;
     if(f.era.indexOf("2024-25") !== -1) eraVotes["2024–25 GPT-4o Style"] += 2;
     if(f.era.indexOf("2023-24") !== -1) eraVotes["2023–24 GPT-4 Style"] += 2.5;
   });
@@ -2612,10 +2757,15 @@ function analyze(){
       btn.className = "signal-chip";
       const shortTerm = h.term.length > 42 ? h.term.slice(0, 39) + "..." : h.term;
       btn.innerHTML = "<span class=\"tier-tag t-b" + h.tier + "\">T" + h.tier + "</span><span>\"" + escapeHtml(shortTerm) + "\"</span>";
-      btn.title = "Click to view highlighted in passage (" + h.rule_id + ")";
+      btn.title = "Click to jump to this highlighted span in passage (" + h.rule_id + ")";
       btn.addEventListener("click", () => {
-        setEditorTab("highlight");
-        document.getElementById("annotatedView").scrollIntoView({ behavior:"smooth", block:"nearest" });
+        const idx = findSpanIndexForHit(h);
+        if(idx !== -1){
+          focusSpan(idx);
+        } else {
+          setEditorTab("highlight");
+          document.getElementById("annotatedView").scrollIntoView({ behavior:"smooth", block:"nearest" });
+        }
       });
       chipsListEl.appendChild(btn);
     });
@@ -2690,18 +2840,20 @@ function analyze(){
   bucketOrder.forEach(key => {
     const b = catBuckets[key];
     const div = document.createElement("div");
-    div.className = "cat" + (b.hits.length > 0 && (key === "t1" || key === "t3_high" || key === "t3_era" || key === "t4" || key === "t5") ? " open" : "");
+    const isInitiallyOpen = b.hits.length > 0 && (key === "t1" || key === "t3_high" || key === "t3_era" || key === "t4" || key === "t5");
+    div.className = "cat" + (isInitiallyOpen ? " open" : "");
     const countCls = b.hits.length > 0 ? (key === "human" ? " hum-flag" : " flag") : "";
 
     const hitsHtml = b.hits.length
-      ? b.hits.slice(0, 25).map(h => {
+      ? b.hits.slice(0, 25).map((h, hIdx) => {
           const safeCtx = escapeHtml(h.context);
           const escTerm = escapeHtml(h.term).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
           let marked = safeCtx;
           try{
             marked = safeCtx.replace(new RegExp(escTerm, "i"), m => "<mark>" + m + "</mark>");
           }catch(e){}
-          return "<div class=\"hit\">" +
+          const hasSpan = typeof h.start === "number" && h.end > h.start;
+          return "<div class=\"hit" + (hasSpan ? " clickable" : "") + "\"" + (hasSpan ? " data-hit-key=\"" + key + "\" data-hit-idx=\"" + hIdx + "\" tabindex=\"0\" role=\"button\" title=\"Click to jump to this span in Highlighted Spans\"" : "") + ">" +
             "<div class=\"hit-meta\"><span>Rule: <strong>" + escapeHtml(h.rule_id) + "</strong> &bull; Era: " + escapeHtml(h.era) + "</span><span>Source: " + escapeHtml(h.source) + "</span></div>" +
             "<div>" + marked + "</div>" +
           "</div>";
@@ -2709,7 +2861,7 @@ function analyze(){
       : "<div class=\"empty-note\">No matches in this tier.</div>";
 
     div.innerHTML =
-      "<div class=\"cat-head\">" +
+      "<button type=\"button\" class=\"cat-head\" aria-expanded=\"" + (isInitiallyOpen ? "true" : "false") + "\">" +
         "<div class=\"cat-name-box\">" +
           "<span class=\"cat-name\">" + escapeHtml(b.title) + "</span>" +
           "<span class=\"tier-tag " + b.cls + "\">" + b.badge + "</span>" +
@@ -2717,17 +2869,32 @@ function analyze(){
         "<div class=\"cat-right\">" +
           "<div class=\"cat-count" + countCls + "\">" + b.hits.length + "</div>" +
         "</div>" +
-      "</div>" +
+      "</button>" +
       "<p class=\"cat-desc\">" + escapeHtml(b.desc) + "</p>" +
       "<div class=\"hits\">" + hitsHtml + "</div>";
 
-    div.querySelector(".cat-head").addEventListener("click", () => {
-      div.classList.toggle("open");
+    const headBtn = div.querySelector(".cat-head");
+    headBtn.addEventListener("click", () => {
+      const nowOpen = div.classList.toggle("open");
+      headBtn.setAttribute("aria-expanded", nowOpen ? "true" : "false");
+    });
+    div.querySelectorAll(".hit.clickable").forEach(hitEl => {
+      const jump = () => {
+        const hi = parseInt(hitEl.getAttribute("data-hit-idx"), 10);
+        const hObj = b.hits[hi];
+        const sIdx = findSpanIndexForHit(hObj);
+        if(sIdx !== -1) focusSpan(sIdx);
+      };
+      hitEl.addEventListener("click", jump);
+      hitEl.addEventListener("keydown", (e) => {
+        if(e.key === "Enter" || e.key === " "){ e.preventDefault(); jump(); }
+      });
     });
     catsEl.appendChild(div);
   });
 
   document.getElementById("annotatedView").innerHTML = buildAnnotatedHtml(rawText, allFindings);
+  updateSpanInspector(-1);
   lastFindings = allFindings.slice();
 
   lastSummary = "AI Tell Checker v" + LEXICON_VERSION + " — Score: " + finalScore + "/100 (" + bandLabel + ") | " + headlineText + "\n" +
@@ -2768,6 +2935,8 @@ function setEditorTab(mode){
   document.getElementById("input").style.display = isHighlight ? "none" : "block";
   document.getElementById("annotatedView").classList.toggle("active", isHighlight);
   document.getElementById("hlLegend").classList.toggle("active", isHighlight);
+  const insp = document.getElementById("spanInspectorBar");
+  if(insp) insp.classList.toggle("active", isHighlight && renderedSpans.length > 0);
 }
 
 function copyTextFallback(str, label){
@@ -2960,18 +3129,50 @@ document.getElementById("ruleSearchInput").addEventListener("input", (e) => {
   renderRuleExplorer(e.target.value);
 });
 document.getElementById("helpBtn").addEventListener("click", () => {
+  lastFocusedBeforeModal = document.activeElement;
   renderRuleExplorer(document.getElementById("ruleSearchInput").value);
   document.getElementById("modalOverlay").classList.add("open");
+  document.getElementById("modalClose").focus();
 });
 document.getElementById("helpLink").addEventListener("click", () => {
+  lastFocusedBeforeModal = document.activeElement;
   renderRuleExplorer(document.getElementById("ruleSearchInput").value);
   document.getElementById("modalOverlay").classList.add("open");
+  document.getElementById("modalClose").focus();
 });
-document.getElementById("modalClose").addEventListener("click", () => {
+function closeAllModals(){
   document.getElementById("modalOverlay").classList.remove("open");
-});
+  document.getElementById("shieldOverlay").classList.remove("open");
+  if(lastFocusedBeforeModal && typeof lastFocusedBeforeModal.focus === "function"){
+    lastFocusedBeforeModal.focus();
+    lastFocusedBeforeModal = null;
+  }
+}
+document.getElementById("modalClose").addEventListener("click", closeAllModals);
 document.getElementById("modalOverlay").addEventListener("click", (e) => {
-  if(e.target.id === "modalOverlay") document.getElementById("modalOverlay").classList.remove("open");
+  if(e.target.id === "modalOverlay") closeAllModals();
+});
+document.getElementById("annotatedView").addEventListener("click", (e) => {
+  const sp = e.target && e.target.closest ? e.target.closest("span[data-span-idx]") : null;
+  if(sp) focusSpan(parseInt(sp.getAttribute("data-span-idx"), 10));
+});
+document.getElementById("annotatedView").addEventListener("keydown", (e) => {
+  if(e.key === "Enter" || e.key === " "){
+    const sp = e.target && e.target.closest ? e.target.closest("span[data-span-idx]") : null;
+    if(sp){ e.preventDefault(); focusSpan(parseInt(sp.getAttribute("data-span-idx"), 10)); }
+  }
+});
+document.getElementById("prevSpanBtn").addEventListener("click", () => {
+  focusSpan(activeSpanIdx <= 0 ? renderedSpans.length - 1 : activeSpanIdx - 1);
+});
+document.getElementById("nextSpanBtn").addEventListener("click", () => {
+  focusSpan(activeSpanIdx + 1);
+});
+document.getElementById("emptyTryAiBtn").addEventListener("click", () => {
+  document.getElementById("sampleGeminiStoryBtn").click();
+});
+document.getElementById("emptyTryHumanBtn").addEventListener("click", () => {
+  document.getElementById("sample1776Btn").click();
 });
 
 // Anti-Tell Prompt Shield Generator
@@ -3096,7 +3297,9 @@ function openShieldModal(mode){
   document.getElementById("shieldDensityWrap").style.display = isWrap ? "inline-block" : "none";
   document.getElementById("shieldControlsRow").style.display = isRewrite ? "none" : "flex";
   document.getElementById("shieldOutput").value = buildShieldPrompt();
+  lastFocusedBeforeModal = document.activeElement;
   document.getElementById("shieldOverlay").classList.add("open");
+  document.getElementById("shieldClose").focus();
 }
 
 document.getElementById("promptShieldBtn").addEventListener("click", () => openShieldModal("wrap"));
@@ -3124,16 +3327,13 @@ document.getElementById("copyShieldBtn").addEventListener("click", () => {
   const val = document.getElementById("shieldOutput").value;
   if(val) copyTextFallback(val, "Anti-Tell Prompt");
 });
-document.getElementById("shieldClose").addEventListener("click", () => {
-  document.getElementById("shieldOverlay").classList.remove("open");
-});
+document.getElementById("shieldClose").addEventListener("click", closeAllModals);
 document.getElementById("shieldOverlay").addEventListener("click", (e) => {
-  if(e.target.id === "shieldOverlay") document.getElementById("shieldOverlay").classList.remove("open");
+  if(e.target.id === "shieldOverlay") closeAllModals();
 });
 document.addEventListener("keydown", (e) => {
   if(e.key === "Escape"){
-    document.getElementById("modalOverlay").classList.remove("open");
-    document.getElementById("shieldOverlay").classList.remove("open");
+    closeAllModals();
   }
 });
 
