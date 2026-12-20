@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v3.5.0 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v3.6.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -257,6 +257,27 @@
     cursor:pointer;
   }
   .span-nav-btn:hover{border-color:var(--amber);color:var(--amber);}
+  .revision-delta-row{
+    display:none;
+    align-items:center;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:8px;
+  }
+  .revision-delta-row.show{display:flex;}
+  .delta-pill{
+    display:inline-flex;align-items:center;gap:5px;
+    font-family:var(--mono);font-size:11.5px;font-weight:700;
+    padding:3px 9px;border-radius:999px;
+    border:1px solid var(--panel-line);background:var(--panel);color:var(--ink-dim);
+  }
+  .delta-pill.improved{background:rgba(91,189,126,.16);border-color:rgba(91,189,126,.55);color:#9be6b0;}
+  .delta-pill.worsened{background:rgba(223,91,67,.16);border-color:rgba(223,91,67,.55);color:var(--red-bright);}
+  .pin-mini-btn{
+    background:transparent;border:1px solid var(--panel-line);color:var(--ink-dim);
+    font-size:11.5px;font-weight:600;padding:3px 9px;min-height:26px;border-radius:999px;cursor:pointer;
+  }
+  .pin-mini-btn:hover{border-color:var(--amber);color:var(--amber);}
 
   .view-tabs{
     display:inline-flex;
@@ -1054,7 +1075,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.5.0</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.6.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -1066,7 +1087,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v3.5.0 &bull; Lexicon 2026-12</span>
+      <span class="version-tag" id="versionTag">v3.6.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1120,11 +1141,12 @@
       </div>
 
       <div class="toolbar-primary">
-        <button type="button" id="analyzeBtn">
+        <button type="button" id="analyzeBtn" title="Run 6-tier scan (Ctrl+Enter)">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"/></svg>
           Analyze Text
         </button>
         <button type="button" id="clearBtn" class="secondary">Clear</button>
+        <button type="button" id="undoBtn" class="secondary" style="display:none;" title="Restore previous text before Clear or Auto-Clean">&#8617; Undo</button>
         <div class="wc-pill" id="wcPill" title="150+ words recommended for stable per-1,000-word rate scoring">
           <span class="wc-dot" id="wcDot"></span>
           <span id="wc">0 words (150+ for stable rates)</span>
@@ -1188,6 +1210,10 @@
               </div>
               <h3 class="verdict-headline" id="verdictHeadline">Reads Mostly Like Human Writing</h3>
               <p class="verdict-why" id="assessmentText"></p>
+              <div class="revision-delta-row" id="revisionDeltaRow">
+                <span class="delta-pill" id="deltaPill">Baseline pinned</span>
+                <button type="button" class="pin-mini-btn" id="pinBaselineBtn" title="Pin current score as your new Before baseline">Pin as New Baseline</button>
+              </div>
               <p class="verdict-disclaimer">&#9432; This score measures stylistic patterns, not proof of authorship.</p>
             </div>
           </div>
@@ -1248,8 +1274,9 @@
 
           <!-- Primary Result Actions -->
           <div class="verdict-actions">
-            <button type="button" class="secondary" id="viewSpansActionBtn">&#128269; Highlight All Spans in Text</button>
-            <button type="button" class="secondary" id="buildRewriteFromHitsBtn" style="border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Generate De-Tell Rewrite Prompt</button>
+            <button type="button" class="secondary" id="viewSpansActionBtn">&#128269; Highlight All Spans</button>
+            <button type="button" class="secondary" id="cleanArtifactsBtn" style="border-color:rgba(77,196,212,.55);color:#9beeff;" title="Deterministically strip invisible Unicode, chat residue, UTM trackers, mixed quotes, and mid-sentence bolding (with 1-click Undo)">&#10024; Auto-Clean Safe Artifacts</button>
+            <button type="button" class="secondary" id="buildRewriteFromHitsBtn" style="border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; De-Tell Rewrite Prompt</button>
             <button type="button" class="secondary" id="copyBtn">&#128203; Copy Summary</button>
           </div>
 
@@ -1301,7 +1328,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v3.5.0):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v3.6.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1377,7 +1404,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v3.5.0</strong> (tells.yaml v3.5.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v3.6.0</strong> (tells.yaml v3.6.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1388,7 +1415,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.5.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.6.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1531,7 +1558,7 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.5.0)</h3>
+      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.6.0)</h3>
       <div class="rule-search-bar">
         <input type="text" id="ruleSearchInput" class="rule-search-input" placeholder="Filter rules by ID, keyword, era (e.g. '2026', 'Gemini', 'delve', 'Tier 4')...">
       </div>
@@ -1573,7 +1600,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.5.0</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.6.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1619,9 +1646,11 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "3.5.0";
-const LEXICON_VERSION = "3.5.0";
+const APP_VERSION = "3.6.0";
+const LEXICON_VERSION = "3.6.0";
 const LAST_UPDATED = "2026-12-20";
+const DRAFT_STORAGE_KEY = "aichecker_draft_v3";
+const GENRE_STORAGE_KEY = "aichecker_genre_v3";
 
 const GENRE_BASELINES = {
   web:       { emDash: 3.14, classic8: 0.44, nom: 28.0, part: 3.5, adjPair: 4.5, r3: 6.5 },
@@ -1634,7 +1663,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v3.5.0 Rule Definitions
+// Embedded tells.yaml v3.6.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",
@@ -2392,7 +2421,203 @@ function findSpanIndexForHit(hit){
 let lastSummary = "";
 let lastJsonSchema = "";
 let lastFindings = [];
+let lastScore = null;
 let currentShieldMode = "wrap";
+let baselineSnapshot = null;
+const undoStack = [];
+
+function safeStorageGet(key){
+  try{ return window.localStorage ? window.localStorage.getItem(key) : null; }catch(e){ return null; }
+}
+function safeStorageSet(key, val){
+  try{ if(window.localStorage) window.localStorage.setItem(key, val); }catch(e){}
+}
+function safeStorageRemove(key){
+  try{ if(window.localStorage) window.localStorage.removeItem(key); }catch(e){}
+}
+
+function updateUndoUI(){
+  const btn = document.getElementById("undoBtn");
+  if(!btn) return;
+  if(undoStack.length > 0){
+    const top = undoStack[undoStack.length - 1];
+    btn.style.display = "inline-flex";
+    btn.textContent = "\u21A9 Undo " + top.label;
+  } else {
+    btn.style.display = "none";
+  }
+}
+
+function pushUndo(text, label){
+  if(typeof text !== "string" || !text.length) return;
+  undoStack.push({ text: text, label: label || "Edit" });
+  if(undoStack.length > 20) undoStack.shift();
+  updateUndoUI();
+}
+
+function performUndo(){
+  if(undoStack.length === 0) return;
+  const prev = undoStack.pop();
+  updateUndoUI();
+  const inputEl = document.getElementById("input");
+  inputEl.value = prev.text;
+  safeStorageSet(DRAFT_STORAGE_KEY, prev.text);
+  updateWordCountUI(countWords(prev.text));
+  analyze();
+  showToast("Restored text before " + prev.label);
+}
+
+function resetBaseline(){
+  baselineSnapshot = null;
+  const row = document.getElementById("revisionDeltaRow");
+  if(row) row.classList.remove("show");
+}
+
+function updateRevisionDelta(score, aiHitCount, words){
+  const row = document.getElementById("revisionDeltaRow");
+  const pill = document.getElementById("deltaPill");
+  if(!row || !pill) return;
+  if(!baselineSnapshot){
+    baselineSnapshot = { score: score, hits: aiHitCount, words: words };
+    pill.className = "delta-pill";
+    pill.textContent = "Baseline pinned: " + score + "/100 (" + aiHitCount + " tells)";
+    row.classList.add("show");
+    return;
+  }
+  const diff = score - baselineSnapshot.score;
+  const hitDiff = aiHitCount - baselineSnapshot.hits;
+  if(diff === 0 && hitDiff === 0){
+    pill.className = "delta-pill";
+    pill.textContent = "Baseline: " + baselineSnapshot.score + "/100 (no change yet)";
+  } else if(diff < 0 || (diff === 0 && hitDiff < 0)){
+    pill.className = "delta-pill improved";
+    pill.textContent = "Before " + baselineSnapshot.score + " \u2192 Now " + score + " (" + diff + " pts, " + (hitDiff <= 0 ? hitDiff : "+" + hitDiff) + " tells)";
+  } else {
+    pill.className = "delta-pill worsened";
+    pill.textContent = "Before " + baselineSnapshot.score + " \u2192 Now " + score + " (+" + diff + " pts)";
+  }
+  row.classList.add("show");
+}
+
+function pinCurrentBaseline(){
+  if(lastScore === null) return;
+  const aiHits = lastFindings.filter(f => f.tier > 0).length;
+  const w = countWords(document.getElementById("input").value);
+  baselineSnapshot = { score: lastScore, hits: aiHits, words: w };
+  updateRevisionDelta(lastScore, aiHits, w);
+  showToast("Pinned " + lastScore + "/100 as new Before baseline");
+}
+
+function cleanSafeArtifacts(){
+  const inputEl = document.getElementById("input");
+  const orig = inputEl.value || "";
+  if(!orig.trim()){
+    showToast("Paste text first before cleaning");
+    return { totalCleaned: 0, details: [] };
+  }
+  let text = orig;
+  const details = [];
+  let totalCleaned = 0;
+
+  // 1. Invisible Unicode: U+202F -> space, zero-width chars removed
+  const u202fMatches = text.match(/\u202F/g);
+  if(u202fMatches){
+    text = text.replace(/\u202F/g, " ");
+    totalCleaned += u202fMatches.length;
+    details.push(u202fMatches.length + " U+202F");
+  }
+  const zwMatches = text.match(/[\u200B-\u200F\u2060\uFEFF]/g);
+  if(zwMatches){
+    text = text.replace(/[\u200B-\u200F\u2060\uFEFF]/g, "");
+    totalCleaned += zwMatches.length;
+    details.push(zwMatches.length + " invisible char" + (zwMatches.length > 1 ? "s" : ""));
+  }
+
+  // 2. Chat citation / markup residue (oaicite, turn0search, footnote back-arrows, <mark>)
+  const citeRe = /\s*:?contentReference\[oaicite:\d+\](?:\{index=\d+\})?|\s*\bturn\d+(?:search|fetch|news|image)\d+\b/gi;
+  const citeMatches = text.match(citeRe);
+  if(citeMatches){
+    text = text.replace(citeRe, "");
+    totalCleaned += citeMatches.length;
+    details.push(citeMatches.length + " citation tag" + (citeMatches.length > 1 ? "s" : ""));
+  }
+  const arrowMatches = text.match(/\s*\u21A9\d*/g);
+  if(arrowMatches){
+    text = text.replace(/\s*\u21A9\d*/g, "");
+    totalCleaned += arrowMatches.length;
+    details.push(arrowMatches.length + " footnote arrow" + (arrowMatches.length > 1 ? "s" : ""));
+  }
+  const markMatches = text.match(/<\/?mark\b[^>]*>/gi);
+  if(markMatches){
+    text = text.replace(/<\/?mark\b[^>]*>/gi, "");
+    totalCleaned += markMatches.length;
+    details.push(markMatches.length + " <mark> tag" + (markMatches.length > 1 ? "s" : ""));
+  }
+
+  // 3. Chatbot URL tracking params (?utm_source=chatgpt.com)
+  const utmRe = /([?&])utm_source=chatgpt\.com(&?)/gi;
+  let utmCount = 0;
+  text = text.replace(utmRe, (m, p1, p2) => {
+    utmCount++;
+    if(p1 === "?" && p2 === "&") return "?";
+    return "";
+  });
+  if(utmCount > 0){
+    totalCleaned += utmCount;
+    details.push(utmCount + " ChatGPT UTM");
+  }
+
+  // 4. Collaborative chat opener / closer lines
+  const openerRe = /^(?:Certainly!|Of course!|Sure,?\s+here(?:'s| is))\s+[^\n]*?:\s*\n+/i;
+  if(openerRe.test(text)){
+    text = text.replace(openerRe, "");
+    totalCleaned++;
+    details.push("1 chat opener");
+  }
+  const closerRe = /\s*(?:I hope this helps!?\s*)?(?:Let me know if you(?:'d| would) like[^\n]*\.?)\s*$/i;
+  if(closerRe.test(text)){
+    text = text.replace(closerRe, "");
+    totalCleaned++;
+    details.push("1 chat closer");
+  }
+
+  // 5. Mixed curly & straight apostrophes/quotes -> uniform straight ASCII
+  const hasCurly = /[\u2018\u2019\u201C\u201D]/.test(text);
+  const hasStraight = /['"]/.test(text);
+  if(hasCurly && hasStraight){
+    const curlyCount = (text.match(/[\u2018\u2019\u201C\u201D]/g) || []).length;
+    text = text.replace(/[\u2018\u2019]/g, "'").replace(/[\u201C\u201D]/g, "\"");
+    totalCleaned += curlyCount;
+    details.push("unified " + curlyCount + " mixed quote" + (curlyCount > 1 ? "s" : ""));
+  }
+
+  // 6. Mid-prose **bold** unwrapping (preserves inner words, skips bullet headers "- **Term:**")
+  let boldCount = 0;
+  text = text.replace(/(^|\s)\*\*([^*\n]{2,120})\*\*(?=[.,;!?)\s]|$)/g, (m, lead, inner, offset, full) => {
+    const lineStart = full.lastIndexOf("\n", offset) + 1;
+    const before = full.slice(lineStart, offset + lead.length);
+    if(/^\s*[-*•]\s*$/.test(before) && /:\s*$/.test(inner)) return m;
+    boldCount++;
+    return lead + inner;
+  });
+  if(boldCount > 0){
+    totalCleaned += boldCount;
+    details.push(boldCount + " inline bold" + (boldCount > 1 ? "s" : ""));
+  }
+
+  if(totalCleaned === 0 || text === orig){
+    showToast("No mechanical artifacts to auto-clean — use De-Tell Rewrite Prompt for phrasing");
+    return { totalCleaned: 0, details: [] };
+  }
+
+  pushUndo(orig, "Auto-Clean");
+  inputEl.value = text;
+  safeStorageSet(DRAFT_STORAGE_KEY, text);
+  updateWordCountUI(countWords(text));
+  analyze();
+  showToast("Cleaned " + totalCleaned + " item" + (totalCleaned > 1 ? "s" : "") + " (" + details.slice(0, 3).join(", ") + ") — Undo available");
+  return { totalCleaned, details };
+}
 
 function animateScore(target){
   const el = document.getElementById("probNum");
@@ -2896,6 +3121,8 @@ function analyze(){
   document.getElementById("annotatedView").innerHTML = buildAnnotatedHtml(rawText, allFindings);
   updateSpanInspector(-1);
   lastFindings = allFindings.slice();
+  lastScore = finalScore;
+  updateRevisionDelta(finalScore, aiSpanHits.length, words);
 
   lastSummary = "AI Tell Checker v" + LEXICON_VERSION + " — Score: " + finalScore + "/100 (" + bandLabel + ") | " + headlineText + "\n" +
     plainWhy + "\n" +
@@ -3023,47 +3250,33 @@ document.getElementById("input").addEventListener("paste", (e) => {
 
 document.getElementById("analyzeBtn").addEventListener("click", analyze);
 document.getElementById("genreSelect").addEventListener("change", () => {
+  safeStorageSet(GENRE_STORAGE_KEY, document.getElementById("genreSelect").value);
   if(countWords(document.getElementById("input").value) > 0) analyze();
 });
-document.getElementById("sampleGrokPostBtn").addEventListener("click", () => {
-  document.getElementById("input").value = SAMPLE_GROK_POST;
-  document.getElementById("genreSelect").value = "social";
+function loadSample(text, genre){
+  resetBaseline();
+  document.getElementById("input").value = text;
+  document.getElementById("genreSelect").value = genre;
+  safeStorageSet(DRAFT_STORAGE_KEY, text);
+  safeStorageSet(GENRE_STORAGE_KEY, genre);
   setEditorTab("edit");
   analyze();
-});
-document.getElementById("sampleGeminiStoryBtn").addEventListener("click", () => {
-  document.getElementById("input").value = SAMPLE_GEMINI_TACO;
-  document.getElementById("genreSelect").value = "narrative";
-  setEditorTab("edit");
-  analyze();
-});
-document.getElementById("sampleGeminiStealthBtn").addEventListener("click", () => {
-  document.getElementById("input").value = SAMPLE_GEMINI_STEALTH;
-  document.getElementById("genreSelect").value = "web";
-  setEditorTab("edit");
-  analyze();
-});
-document.getElementById("sample2026Btn").addEventListener("click", () => {
-  document.getElementById("input").value = SAMPLE_2026_AI;
-  document.getElementById("genreSelect").value = "web";
-  setEditorTab("edit");
-  analyze();
-});
-document.getElementById("sample2024Btn").addEventListener("click", () => {
-  document.getElementById("input").value = SAMPLE_2024_ARTIFACT;
-  document.getElementById("genreSelect").value = "web";
-  setEditorTab("edit");
-  analyze();
-});
-document.getElementById("sample1776Btn").addEventListener("click", () => {
-  document.getElementById("input").value = SAMPLE_HUMAN_1776;
-  document.getElementById("genreSelect").value = "oratory";
-  setEditorTab("edit");
-  analyze();
-});
+}
+document.getElementById("sampleGrokPostBtn").addEventListener("click", () => loadSample(SAMPLE_GROK_POST, "social"));
+document.getElementById("sampleGeminiStoryBtn").addEventListener("click", () => loadSample(SAMPLE_GEMINI_TACO, "narrative"));
+document.getElementById("sampleGeminiStealthBtn").addEventListener("click", () => loadSample(SAMPLE_GEMINI_STEALTH, "web"));
+document.getElementById("sample2026Btn").addEventListener("click", () => loadSample(SAMPLE_2026_AI, "web"));
+document.getElementById("sample2024Btn").addEventListener("click", () => loadSample(SAMPLE_2024_ARTIFACT, "web"));
+document.getElementById("sample1776Btn").addEventListener("click", () => loadSample(SAMPLE_HUMAN_1776, "oratory"));
 document.getElementById("clearBtn").addEventListener("click", () => {
   const inputEl = document.getElementById("input");
+  if(inputEl.value.trim().length > 0){
+    pushUndo(inputEl.value, "Clear");
+    showToast("Cleared text — click Undo to restore");
+  }
   inputEl.value = "";
+  safeStorageRemove(DRAFT_STORAGE_KEY);
+  resetBaseline();
   inputEl.classList.remove("input-error");
   document.getElementById("inputErrorBox").classList.remove("show");
   updateWordCountUI(0);
@@ -3073,6 +3286,9 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   document.getElementById("annotatedView").innerHTML = "";
   setEditorTab("edit");
 });
+document.getElementById("undoBtn").addEventListener("click", performUndo);
+document.getElementById("cleanArtifactsBtn").addEventListener("click", cleanSafeArtifacts);
+document.getElementById("pinBaselineBtn").addEventListener("click", pinCurrentBaseline);
 document.getElementById("tabEditBtn").addEventListener("click", () => setEditorTab("edit"));
 document.getElementById("tabHighlightBtn").addEventListener("click", () => {
   if(countWords(document.getElementById("input").value) > 0 && document.getElementById("results").style.display === "none"){
@@ -3097,6 +3313,7 @@ document.getElementById("toggleDetailsBtn").addEventListener("click", () => {
 document.getElementById("input").addEventListener("input", (e) => {
   const w = countWords(e.target.value);
   updateWordCountUI(w);
+  safeStorageSet(DRAFT_STORAGE_KEY, e.target.value);
   if(w > 0){
     e.target.classList.remove("input-error");
     document.getElementById("inputErrorBox").classList.remove("show");
@@ -3338,6 +3555,18 @@ document.addEventListener("keydown", (e) => {
 });
 
 renderRuleExplorer("");
+// Restore auto-saved draft if present (safe in sandboxed iframes)
+(function restoreSavedDraft(){
+  const savedGenre = safeStorageGet(GENRE_STORAGE_KEY);
+  if(savedGenre && GENRE_BASELINES[savedGenre]){
+    document.getElementById("genreSelect").value = savedGenre;
+  }
+  const savedDraft = safeStorageGet(DRAFT_STORAGE_KEY);
+  if(savedDraft && savedDraft.trim().length > 0){
+    document.getElementById("input").value = savedDraft;
+    updateWordCountUI(countWords(savedDraft));
+  }
+})();
 </script>
 </body>
 </html>

@@ -39,7 +39,8 @@ function makeEl(id = "") {
     dataset: {},
     title: "",
     type: "",
-    className: "",
+    get className() { return [...classes].join(" "); },
+    set className(v) { classes.clear(); String(v).split(/\s+/).filter(Boolean).forEach(c => classes.add(c)); },
     selectionStart: 0,
     selectionEnd: 0,
     classList: {
@@ -151,6 +152,10 @@ const api = vm.runInContext(`({
   buildShieldPrompt,
   openShieldModal,
   focusSpan,
+  cleanSafeArtifacts,
+  performUndo,
+  resetBaseline,
+  pinCurrentBaseline,
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -280,6 +285,40 @@ assert(getEl("spanInspectorMeta").innerHTML.includes(spans[0].rule_id), "Span in
 
 console.log(`  - <title>: "${titleStr}"`);
 console.log(`  - prefers-reduced-motion: ${hasReducedMotion} | renderedSpans: ${spans.length}`);
+
+// 4. Pass 2 Vertical Leap: Auto-Clean Safe Artifacts, Revision Delta & Undo Safety
+console.log("\n[4] Auto-Clean, Revision Delta & Undo Safety:");
+api.resetBaseline();
+const beforeTaco = runScan(api.samples.taco, "narrative");
+const cleanTaco = api.cleanSafeArtifacts();
+const afterTaco = JSON.parse(api.getLastJson());
+console.log(`  - Gemini Taco Auto-Clean: cleaned=${cleanTaco.totalCleaned} (${cleanTaco.details.join(", ")}), score ${beforeTaco.parsed.score} -> ${afterTaco.score}`);
+assert(cleanTaco.totalCleaned >= 4, `Expected >=4 cleaned items on Taco Story, got ${cleanTaco.totalCleaned}`);
+assert(afterTaco.score < beforeTaco.parsed.score, `Expected score drop after Auto-Clean (${beforeTaco.parsed.score} -> ${afterTaco.score})`);
+assert(getEl("deltaPill").classList.contains("improved"), "Delta pill shows improved state");
+assert(getEl("deltaPill").textContent.includes("Before " + beforeTaco.parsed.score), "Delta pill includes baseline score");
+
+// Undo restores exact original text & score
+api.performUndo();
+assert(getEl("input").value === api.samples.taco, "Undo after Auto-Clean restores exact original text");
+assert(JSON.parse(api.getLastJson()).score === beforeTaco.parsed.score, "Undo restores exact original score");
+
+// Auto-Clean on 2024 GPT-4 Artifact sample
+api.resetBaseline();
+runScan(api.samples.ai2024, "web");
+const clean2024 = api.cleanSafeArtifacts();
+const cleaned2024Text = getEl("input").value;
+console.log(`  - 2024 Artifact Auto-Clean: cleaned=${clean2024.totalCleaned} (${clean2024.details.join(", ")})`);
+assert(!cleaned2024Text.includes("oaicite"), "Auto-Clean stripped oaicite");
+assert(!cleaned2024Text.includes("utm_source=chatgpt.com"), "Auto-Clean stripped utm_source=chatgpt.com");
+assert(!cleaned2024Text.includes("\u202F"), "Auto-Clean normalized U+202F");
+assert(!cleaned2024Text.includes("\u21A9"), "Auto-Clean stripped footnote arrow");
+
+// Clear + Undo safety
+getEl("clearBtn").click();
+assert(getEl("input").value === "", "Clear empties input");
+api.performUndo();
+assert(getEl("input").value === cleaned2024Text, "Undo after Clear restores exact draft");
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);
