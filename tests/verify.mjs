@@ -43,6 +43,7 @@ function makeEl(id = "") {
     set className(v) { classes.clear(); String(v).split(/\s+/).filter(Boolean).forEach(c => classes.add(c)); },
     selectionStart: 0,
     selectionEnd: 0,
+    setSelectionRange(s, e) { this.selectionStart = s; this.selectionEnd = e; },
     classList: {
       add: (...c) => c.forEach(x => classes.add(x)),
       remove: (...c) => c.forEach(x => classes.delete(x)),
@@ -159,6 +160,9 @@ const api = vm.runInContext(`({
   loadTextFromFileContent,
   buildMarkdownReport,
   buildHtmlReport,
+  getSpanSuggestions,
+  applySpanFix,
+  editSpanInEditor,
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -351,6 +355,33 @@ assert(!xssHtmlRep.includes("<script>alert(1)</script>"), "Exported HTML report 
 api.performUndo();
 assert(getEl("input").value === prevBeforeImport, "Undo after File Import restores prior draft");
 console.log(`  - Markdown report: ${mdRep.length} chars | Standalone HTML report: ${htmlRep.length} chars`);
+
+// 6. Pass 1 (v3.8.0): Inline Per-Span Micro-Rewrites & Exact Editor Selection Jump
+console.log("\n[6] Inline Micro-Rewrites & Edit Selection Jump:");
+api.resetBaseline();
+const stealthBefore = runScan(api.samples.stealth, "web");
+const stealthSpans = api.getRenderedSpans();
+const hyphenIdx = stealthSpans.findIndex(s => s.rule_id === "t2.stripped_compound_hyphens");
+assert(hyphenIdx !== -1, "Found stripped compound hyphen span in Gemini Stealth Essay");
+const hySugs = api.getSpanSuggestions(stealthSpans[hyphenIdx]);
+assert(hySugs.length > 0 && hySugs[0].replacement.includes("-"), `Expected hyphen restoration suggestion, got ${JSON.stringify(hySugs)}`);
+const hyOrigTerm = stealthSpans[hyphenIdx].term;
+const fixedOk = api.applySpanFix(hyphenIdx, hySugs[0].replacement);
+assert(fixedOk, "applySpanFix succeeded");
+assert(getEl("input").value.includes(hySugs[0].replacement), "Replaced span with hyphenated suggestion");
+api.performUndo();
+assert(getEl("input").value === api.samples.stealth, "Undo after applySpanFix restores exact original text");
+
+// Test Edit in Editor cursor selection
+runScan(api.samples.stealth, "web");
+const sp0 = api.getRenderedSpans()[0];
+api.editSpanInEditor(0);
+assert(getEl("input").selectionStart === sp0.start && getEl("input").selectionEnd === sp0.end, "editSpanInEditor selects exact [start, end] range");
+
+// Test capitalization preservation on AI vocabulary
+const capSug = api.getSpanSuggestions({ rule_id: "lex.delve", term: "Delves", tier: 3 });
+assert(capSug.length > 0 && capSug[0].replacement === "Examines", `Case preservation failed: got ${JSON.stringify(capSug)}`);
+console.log(`  - Fixed "${hyOrigTerm}" -> "${hySugs[0].replacement}" (+ Undo verified) | Case-preserved "Delves" -> "${capSug[0].replacement}"`);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);

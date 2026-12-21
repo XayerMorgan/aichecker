@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v3.7.0 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v3.8.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -258,6 +258,42 @@
     cursor:pointer;
   }
   .span-nav-btn:hover{border-color:var(--amber);color:var(--amber);}
+  .span-fix-row{
+    display:none;
+    width:100%;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+    padding-top:6px;
+    border-top:1px solid rgba(255,255,255,.07);
+  }
+  .span-fix-row.show{display:flex;}
+  .span-fix-label{font-family:var(--mono);font-size:11px;color:var(--ink-dim);margin-right:2px;}
+  .span-fix-chip{
+    background:rgba(91,189,126,.15);
+    color:#9be6b0;
+    border:1px solid rgba(91,189,126,.5);
+    border-radius:999px;
+    padding:3px 10px;
+    min-height:28px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .span-fix-chip:hover{background:rgba(91,189,126,.28);color:#fff;}
+  .span-edit-btn{
+    background:rgba(224,164,59,.12);
+    color:var(--amber);
+    border:1px solid rgba(224,164,59,.45);
+    border-radius:999px;
+    padding:3px 10px;
+    min-height:28px;
+    font-size:12px;
+    font-weight:600;
+    cursor:pointer;
+    margin-left:auto;
+  }
+  .span-edit-btn:hover{background:rgba(224,164,59,.24);color:#fff;}
   .revision-delta-row{
     display:none;
     align-items:center;
@@ -1076,7 +1112,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.7.0</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.8.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -1088,7 +1124,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v3.7.0 &bull; Lexicon 2026-12</span>
+      <span class="version-tag" id="versionTag">v3.8.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1124,6 +1160,7 @@
           <span style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);" id="spanCounterLabel">0 / 0</span>
           <button type="button" class="span-nav-btn" id="nextSpanBtn" aria-label="Next highlighted span">Next &#9654;</button>
         </div>
+        <div class="span-fix-row" id="spanFixRow"></div>
       </div>
       <div id="annotatedView" class="annotated-box" aria-live="polite"></div>
 
@@ -1333,7 +1370,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v3.7.0):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v3.8.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1409,7 +1446,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v3.7.0</strong> (tells.yaml v3.7.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v3.8.0</strong> (tells.yaml v3.8.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1420,7 +1457,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.7.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.8.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1572,7 +1609,7 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.7.0)</h3>
+      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.8.0)</h3>
       <div class="rule-search-bar">
         <input type="text" id="ruleSearchInput" class="rule-search-input" placeholder="Filter rules by ID, keyword, era (e.g. '2026', 'Gemini', 'delve', 'Tier 4')...">
       </div>
@@ -1617,7 +1654,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.7.0</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.8.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1663,8 +1700,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "3.7.0";
-const LEXICON_VERSION = "3.7.0";
+const APP_VERSION = "3.8.0";
+const LEXICON_VERSION = "3.8.0";
 const LAST_UPDATED = "2026-12-20";
 const DRAFT_STORAGE_KEY = "aichecker_draft_v3";
 const GENRE_STORAGE_KEY = "aichecker_genre_v3";
@@ -1680,7 +1717,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v3.7.0 Rule Definitions
+// Embedded tells.yaml v3.8.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",
@@ -2387,11 +2424,113 @@ function buildAnnotatedHtml(rawText, findings){
   return out;
 }
 
+function matchCase(original, replacement){
+  if(!original || !replacement) return replacement;
+  if(original === original.toUpperCase() && /[A-Z]/.test(original)) return replacement.toUpperCase();
+  if(/^[A-Z]/.test(original)) return replacement.charAt(0).toUpperCase() + replacement.slice(1);
+  return replacement;
+}
+
+function getSpanSuggestions(span){
+  if(!span || span.tier === -1) return [];
+  const raw = (span.term || "").trim();
+  const low = raw.toLowerCase();
+  const id = span.rule_id || "";
+  const out = [];
+
+  if(id === "t2.stripped_compound_hyphens"){
+    const hyphenated = raw.replace(/\s+/g, "-");
+    if(hyphenated !== raw) out.push({ label: "Restore hyphen: \"" + hyphenated + "\"", replacement: hyphenated });
+  } else if(id === "t2.unicode_u202f"){
+    out.push({ label: "Replace with normal space", replacement: " " });
+  } else if(id.indexOf("t1.") === 0){
+    out.push({ label: "Remove chat artifact", replacement: "" });
+  } else if(id === "t6.markdown_emphasis"){
+    const unwrapped = raw.replace(/^\*\*|\*\*$/g, "").replace(/^\*|\*$/g, "");
+    if(unwrapped !== raw) out.push({ label: "Unwrap emphasis: \"" + unwrapped + "\"", replacement: unwrapped });
+  } else if(id === "t5.uncontracted_negation_uniformity"){
+    const map = {
+      "did not":"didn't", "was not":"wasn't", "were not":"weren't", "could not":"couldn't",
+      "would not":"wouldn't", "should not":"shouldn't", "had not":"hadn't", "has not":"hasn't",
+      "have not":"haven't", "does not":"doesn't", "do not":"don't", "is not":"isn't",
+      "are not":"aren't", "will not":"won't", "cannot":"can't"
+    };
+    if(map[low]){
+      const rep = matchCase(raw, map[low]);
+      out.push({ label: "Contract: \"" + rep + "\"", replacement: rep });
+    }
+  } else if(id === "t5.copula_avoidance"){
+    const rep = /\b(boasts?|features?)\b/i.test(low) ? matchCase(raw, "has") : matchCase(raw, "is");
+    out.push({ label: "Plain verb: \"" + rep + "\"", replacement: rep });
+  }
+
+  const lexSwaps = {
+    "delve": ["examine", "dig into"], "delves": ["examines", "looks into"], "delved": ["examined"], "delving": ["examining"],
+    "underscore": ["show", "point to"], "underscores": ["shows", "highlights"], "underscored": ["showed"], "underscoring": ["showing"],
+    "showcase": ["show", "display"], "showcases": ["shows"], "showcasing": ["showing"],
+    "meticulous": ["careful", "thorough"], "meticulously": ["carefully"],
+    "intricate": ["complex", "detailed"], "commendable": ["solid", "notable"],
+    "dependable": ["reliable", "steady"], "pivotal": ["key", "central"], "crucial": ["key", "important"],
+    "tapestry": ["mix", "blend"], "realm": ["field", "area"], "landscape": ["field", "market"],
+    "foster": ["build", "encourage"], "fostering": ["building"], "multifaceted": ["complex", "varied"],
+    "vibrant": ["lively", "active"], "bustling": ["busy", "crowded"], "groundbreaking": ["new", "original"],
+    "utilize": ["use"], "utilizes": ["uses"], "utilizing": ["using"], "leverage": ["use"], "leveraging": ["using"],
+    "paradigm shift": ["major shift", "big change"], "this matters": ["this counts", "why it counts"],
+    "not simply": ["more than"], "rather than simply": ["instead of"], "looking ahead, the": ["next, the"],
+    "fundamentally flawed": ["deeply flawed", "broken"], "distinct fingerprint": ["clear trace", "pattern"],
+    "broader conversation": ["wider debate"]
+  };
+  if(lexSwaps[low]){
+    lexSwaps[low].forEach(w => {
+      const rep = matchCase(raw, w);
+      out.push({ label: "Use \"" + rep + "\"", replacement: rep });
+    });
+  }
+  return out;
+}
+
+function applySpanFix(idx, replacement){
+  if(idx < 0 || idx >= renderedSpans.length) return false;
+  const s = renderedSpans[idx];
+  const inputEl = document.getElementById("input");
+  const orig = inputEl.value || "";
+  if(s.start < 0 || s.end > orig.length || s.end <= s.start) return false;
+  pushUndo(orig, "Span Fix");
+  const nextText = orig.slice(0, s.start) + replacement + orig.slice(s.end);
+  inputEl.value = nextText;
+  safeStorageSet(DRAFT_STORAGE_KEY, nextText);
+  updateWordCountUI(countWords(nextText));
+  analyze();
+  setEditorTab("highlight");
+  if(renderedSpans.length > 0){
+    focusSpan(Math.min(idx, renderedSpans.length - 1));
+  }
+  showToast(replacement === "" ? "Removed \"" + s.term + "\" — Undo available" : "Replaced \"" + s.term + "\" → \"" + replacement + "\" — Undo available");
+  return true;
+}
+
+function editSpanInEditor(idx){
+  if(idx < 0 || idx >= renderedSpans.length) return false;
+  const s = renderedSpans[idx];
+  setEditorTab("edit");
+  const inputEl = document.getElementById("input");
+  inputEl.focus();
+  if(typeof inputEl.setSelectionRange === "function"){
+    inputEl.setSelectionRange(s.start, s.end);
+  } else {
+    inputEl.selectionStart = s.start;
+    inputEl.selectionEnd = s.end;
+  }
+  return true;
+}
+
 function updateSpanInspector(idx){
   const metaEl = document.getElementById("spanInspectorMeta");
   const counterEl = document.getElementById("spanCounterLabel");
+  const fixRow = document.getElementById("spanFixRow");
   if(!metaEl || !counterEl) return;
   const total = renderedSpans.length;
+  if(fixRow){ fixRow.innerHTML = ""; fixRow.classList.remove("show"); }
   if(total === 0){
     counterEl.textContent = "0 / 0";
     metaEl.textContent = "No highlighted spans in this passage.";
@@ -2399,13 +2538,38 @@ function updateSpanInspector(idx){
   }
   if(idx < 0 || idx >= total){
     counterEl.textContent = "0 / " + total;
-    metaEl.textContent = "Click any highlighted span or signal chip to inspect its rule & source.";
+    metaEl.textContent = "Click any highlighted span or signal chip to inspect its rule & quick fixes.";
     return;
   }
   const s = renderedSpans[idx];
   counterEl.textContent = (idx + 1) + " / " + total;
   const tLabel = s.tier === -1 ? "Human (-3pt)" : "Tier " + s.tier;
   metaEl.innerHTML = "<strong>[" + escapeHtml(s.rule_id) + "]</strong> (" + tLabel + " &bull; " + escapeHtml(s.era) + ") &mdash; " + escapeHtml(s.source);
+
+  if(fixRow && s.tier > 0){
+    const suggestions = getSpanSuggestions(s);
+    if(suggestions.length > 0){
+      const lbl = document.createElement("span");
+      lbl.className = "span-fix-label";
+      lbl.textContent = "Quick fix:";
+      fixRow.appendChild(lbl);
+      suggestions.forEach(sug => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "span-fix-chip";
+        b.textContent = sug.label;
+        b.addEventListener("click", () => applySpanFix(idx, sug.replacement));
+        fixRow.appendChild(b);
+      });
+    }
+    const editBtn = document.createElement("button");
+    editBtn.type = "button";
+    editBtn.className = "span-edit-btn";
+    editBtn.textContent = "\u270E Edit in Editor";
+    editBtn.addEventListener("click", () => editSpanInEditor(idx));
+    fixRow.appendChild(editBtn);
+    fixRow.classList.add("show");
+  }
 }
 
 function focusSpan(idx){
