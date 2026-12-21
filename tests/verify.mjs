@@ -89,6 +89,8 @@ function getEl(id) {
 getEl("genreSelect").value = "web";
 getEl("shieldGenre").value = "fiction";
 getEl("shieldDensity").value = "compact";
+getEl("lmEndpointInput").value = "http://localhost:1234/v1";
+getEl("lmModelSelect").value = "local-model";
 
 const docListeners = new Map();
 const documentShim = {
@@ -105,6 +107,8 @@ const documentShim = {
 };
 
 const localStorageMap = new Map();
+let fetchCallCount = 0;
+let mockFetchImpl = async () => { throw new Error("offline"); };
 const sandbox = {
   console,
   Math,
@@ -119,7 +123,10 @@ const sandbox = {
   Map,
   JSON,
   Error,
+  URL,
+  AbortController,
   performance,
+  fetch: (...args) => { fetchCallCount++; return mockFetchImpl(...args); },
   document: documentShim,
   window: {
     matchMedia: () => ({ matches: false }),
@@ -163,6 +170,11 @@ const api = vm.runInContext(`({
   getSpanSuggestions,
   applySpanFix,
   editSpanInEditor,
+  isLocalEndpoint,
+  buildWordDiffHtml,
+  checkLmStudioConnection,
+  runLmStudioRewrite,
+  applyLmStudioRewrite,
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -382,6 +394,58 @@ assert(getEl("input").selectionStart === sp0.start && getEl("input").selectionEn
 const capSug = api.getSpanSuggestions({ rule_id: "lex.delve", term: "Delves", tier: 3 });
 assert(capSug.length > 0 && capSug[0].replacement === "Examines", `Case preservation failed: got ${JSON.stringify(capSug)}`);
 console.log(`  - Fixed "${hyOrigTerm}" -> "${hySugs[0].replacement}" (+ Undo verified) | Case-preserved "Delves" -> "${capSug[0].replacement}"`);
+
+// 7. Pass 2 (v3.9.0): Local LM Studio Rewrite Bridge & Word-Level Diff
+console.log("\n[7] Local LM Studio Bridge & Before/After Diff:");
+assert(fetchCallCount === 0, `Zero network requests on boot/scan (got ${fetchCallCount})`);
+assert(api.isLocalEndpoint("http://localhost:1234/v1"), "Allows localhost:1234");
+assert(api.isLocalEndpoint("http://127.0.0.1:1234/v1"), "Allows 127.0.0.1:1234");
+assert(!api.isLocalEndpoint("https://api.openai.com/v1"), "Blocks remote cloud endpoints for privacy");
+
+// Diff accuracy & XSS escaping
+const diffHtml = api.buildWordDiffHtml("This delves into <script>bad</script>.", "This looks at safe text.");
+assert(diffHtml.includes("diff-del") && diffHtml.includes("diff-ins"), "Word diff marks deletions and insertions");
+assert(!diffHtml.includes("<script>"), "Word diff escapes raw <script> tags");
+
+// Offline LM Studio graceful error
+mockFetchImpl = async () => { throw new Error("ECONNREFUSED"); };
+const offRes = await api.checkLmStudioConnection();
+assert(!offRes.ok && offRes.reason === "offline", "Offline LM Studio returns clean offline error");
+assert(getEl("lmStatusMsg").textContent.includes("CORS"), "Offline guidance mentions LM Studio CORS setting");
+
+// Privacy block on non-local endpoint
+getEl("lmEndpointInput").value = "https://evil.example.com/v1";
+const privRes = await api.checkLmStudioConnection();
+assert(!privRes.ok && privRes.reason === "non_local", "Non-local endpoint blocked before fetch");
+getEl("lmEndpointInput").value = "http://localhost:1234/v1";
+
+// Connected LM Studio + full detect -> rewrite -> diff -> apply -> undo loop
+mockFetchImpl = async (url) => {
+  if(String(url).endsWith("/models")){
+    return { ok: true, json: async () => ({ data: [{ id: "qwen2.5-14b-instruct" }] }) };
+  }
+  return {
+    ok: true,
+    json: async () => ({
+      choices: [{ message: { content: "In 1998, I wrote down the recipe on a stained napkin and tried it twice on the stove. There is a simple reason it worked: we used fresh limes and kept the pan hot." } }]
+    })
+  };
+};
+const connRes = await api.checkLmStudioConnection();
+assert(connRes.ok && connRes.models[0] === "qwen2.5-14b-instruct", "Loaded local model from localhost:1234/v1/models");
+
+api.resetBaseline();
+const beforeLm = runScan(api.samples.ai2026, "web");
+const rwRes = await api.runLmStudioRewrite();
+assert(rwRes.ok && rwRes.text.includes("stained napkin"), "Local LM Studio rewrite returned clean text");
+assert(getEl("lmDiffPreview").innerHTML.includes("diff-ins"), "Diff preview rendered insertions");
+const applied = api.applyLmStudioRewrite();
+assert(applied, "applyLmStudioRewrite applied rewrite");
+const afterLm = JSON.parse(api.getLastJson());
+assert(afterLm.score < beforeLm.parsed.score, `Score dropped after local rewrite (${beforeLm.parsed.score} -> ${afterLm.score})`);
+api.performUndo();
+assert(getEl("input").value === api.samples.ai2026, "Undo after LM Studio rewrite restores exact original draft");
+console.log(`  - LM Studio local loop: model="${connRes.models[0]}", score ${beforeLm.parsed.score} -> ${afterLm.score} (+ Undo verified)`);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v3.8.0 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v3.9.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -294,6 +294,34 @@
     margin-left:auto;
   }
   .span-edit-btn:hover{background:rgba(224,164,59,.24);color:#fff;}
+  .lm-bridge-box{
+    display:none;
+    background:var(--panel-deep);
+    border:1px solid var(--panel-line);
+    border-radius:8px;
+    padding:14px;
+    margin-bottom:12px;
+  }
+  .lm-bridge-box.active{display:block;}
+  .lm-row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px;}
+  .lm-input{
+    flex:1;min-width:210px;background:var(--panel);border:1px solid var(--panel-line);
+    color:var(--ink);padding:7px 10px;border-radius:6px;font-family:var(--mono);font-size:12.5px;min-height:36px;
+  }
+  .lm-status{
+    font-family:var(--mono);font-size:12px;color:var(--ink-dim);
+    background:rgba(255,255,255,.02);border:1px solid var(--panel-line);
+    border-radius:6px;padding:8px 10px;margin-bottom:10px;line-height:1.5;
+  }
+  .lm-status.ok{border-color:rgba(91,189,126,.55);color:#9be6b0;}
+  .lm-status.err{border-color:rgba(223,91,67,.55);color:#ffd7cf;}
+  .diff-preview-box{
+    display:none;max-height:240px;overflow-y:auto;background:#080b0f;border:1px solid var(--panel-line);
+    border-radius:6px;padding:12px;font-size:13px;line-height:1.65;white-space:pre-wrap;word-break:break-word;margin-top:8px;
+  }
+  .diff-preview-box.show{display:block;}
+  .diff-del{background:rgba(223,91,67,.25);color:#ffb3a3;text-decoration:line-through;padding:0 2px;border-radius:3px;}
+  .diff-ins{background:rgba(91,189,126,.24);color:#b7f5c7;padding:0 2px;border-radius:3px;font-weight:600;}
   .revision-delta-row{
     display:none;
     align-items:center;
@@ -1112,7 +1140,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.8.0</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.9.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -1124,7 +1152,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v3.8.0 &bull; Lexicon 2026-12</span>
+      <span class="version-tag" id="versionTag">v3.9.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1370,7 +1398,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v3.8.0):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v3.9.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1446,7 +1474,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v3.8.0</strong> (tells.yaml v3.8.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v3.9.0</strong> (tells.yaml v3.9.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1457,7 +1485,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.8.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.9.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1609,7 +1637,7 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.8.0)</h3>
+      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.9.0)</h3>
       <div class="rule-search-bar">
         <input type="text" id="ruleSearchInput" class="rule-search-input" placeholder="Filter rules by ID, keyword, era (e.g. '2026', 'Gemini', 'delve', 'Tier 4')...">
       </div>
@@ -1654,7 +1682,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.8.0</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.9.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1662,6 +1690,7 @@
       <button type="button" class="help-tab-btn active" data-smode="wrap">1. Preface a Writing Prompt (Standalone Chat)</button>
       <button type="button" class="help-tab-btn" data-smode="system">2. Gem / Custom GPT / System Prompt</button>
       <button type="button" class="help-tab-btn" data-smode="rewrite">3. Surgical Rewrite Prompt (From Scan Hits)</button>
+      <button type="button" class="help-tab-btn" data-smode="lmstudio">4. Local LM Studio Rewrite (localhost)</button>
     </div>
 
     <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;" id="shieldControlsRow">
@@ -1687,7 +1716,32 @@
       <textarea id="userPromptInput" style="min-height:74px;font-size:12.5px;padding:10px;" placeholder="e.g., Write a short story about a culinary AI in Mexico City trying to understand how to make a street taco..."></textarea>
     </div>
 
-    <div>
+    <div id="lmStudioPane" class="lm-bridge-box">
+      <p style="font-size:12.5px;color:var(--ink-dim);margin:0 0 10px;">Run the Surgical De-Tell Rewrite Prompt directly against your local <strong>LM Studio</strong> server (100% private localhost inference — zero cloud calls). Enable <em>CORS</em> in LM Studio &rarr; Developer &rarr; Server Settings.</p>
+      <div class="lm-row">
+        <label for="lmEndpointInput" style="font-family:var(--mono);font-size:11px;color:var(--ink-dim);">Endpoint:</label>
+        <input type="text" id="lmEndpointInput" class="lm-input" value="http://localhost:1234/v1" aria-label="LM Studio local endpoint URL">
+        <button type="button" class="secondary" id="lmCheckBtn">Check LM Studio</button>
+      </div>
+      <div class="lm-row">
+        <label for="lmModelSelect" style="font-family:var(--mono);font-size:11px;color:var(--ink-dim);">Model:</label>
+        <select id="lmModelSelect" class="genre-select" style="flex:1;min-width:180px;">
+          <option value="local-model">local-model (auto / active LM Studio model)</option>
+        </select>
+        <button type="button" id="lmRunBtn">&#9889; Run Local Rewrite</button>
+        <button type="button" class="secondary" id="lmCancelBtn" style="display:none;">Cancel</button>
+      </div>
+      <div id="lmStatusMsg" class="lm-status" role="status" aria-live="polite">Idle — click "Check LM Studio" to detect loaded local models, or click "Run Local Rewrite".</div>
+      <div id="lmDiffWrap" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <span style="font-family:var(--mono);font-size:11px;color:var(--amber);">BEFORE VS. AFTER DIFF PREVIEW:</span>
+          <button type="button" id="lmApplyBtn" style="background:var(--green);color:#091a0e;">&#10003; Apply Rewrite &amp; Re-Scan (Undoable)</button>
+        </div>
+        <div id="lmDiffPreview" class="diff-preview-box"></div>
+      </div>
+    </div>
+
+    <div id="shieldOutputWrap">
       <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:8px;">
         <span style="font-family:var(--mono);font-size:11px;color:var(--ink-dim);" id="shieldOutputLabel">GENERATED PROMPT (READY TO COPY INTO GEMINI, CHATGPT, CLAUDE, OR LM STUDIO):</span>
         <button type="button" id="copyShieldBtn">&#128203; Copy Generated Prompt</button>
@@ -1700,11 +1754,12 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "3.8.0";
-const LEXICON_VERSION = "3.8.0";
+const APP_VERSION = "3.9.0";
+const LEXICON_VERSION = "3.9.0";
 const LAST_UPDATED = "2026-12-20";
 const DRAFT_STORAGE_KEY = "aichecker_draft_v3";
 const GENRE_STORAGE_KEY = "aichecker_genre_v3";
+const LM_ENDPOINT_STORAGE_KEY = "aichecker_lm_endpoint_v3";
 
 const GENRE_BASELINES = {
   web:       { emDash: 3.14, classic8: 0.44, nom: 28.0, part: 3.5, adjPair: 4.5, r3: 6.5 },
@@ -1717,7 +1772,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v3.8.0 Rule Definitions
+// Embedded tells.yaml v3.9.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",
@@ -3846,6 +3901,191 @@ function buildShieldPrompt(){
   return surgicalHeader;
 }
 
+let lmAbortController = null;
+let lastLmRewriteText = "";
+
+function isLocalEndpoint(urlStr){
+  try{
+    const u = new URL(urlStr);
+    if(u.protocol !== "http:" && u.protocol !== "https:") return false;
+    const h = (u.hostname || "").toLowerCase();
+    return h === "localhost" || h === "127.0.0.1" || h === "[::1]" || h === "::1";
+  }catch(e){
+    return false;
+  }
+}
+
+function buildWordDiffHtml(beforeText, afterText){
+  const a = String(beforeText || "").split(/(\s+)/).filter(Boolean);
+  const b = String(afterText || "").split(/(\s+)/).filter(Boolean);
+  const maxTokens = 900;
+  if(a.length > maxTokens || b.length > maxTokens){
+    return "<span class=\"diff-ins\">" + escapeHtml(afterText) + "</span>";
+  }
+  const m = a.length;
+  const n = b.length;
+  // Fast lookahead word diff (O(N * window))
+  const out = [];
+  let i = 0, j = 0;
+  const win = 14;
+  while(i < m && j < n){
+    if(a[i] === b[j]){
+      out.push(escapeHtml(a[i]));
+      i++; j++;
+      continue;
+    }
+    let foundI = -1, foundJ = -1;
+    for(let d = 1; d <= win; d++){
+      if(i + d < m && a[i + d] === b[j]){ foundI = i + d; break; }
+      if(j + d < n && a[i] === b[j + d]){ foundJ = j + d; break; }
+    }
+    if(foundI !== -1){
+      const delChunk = a.slice(i, foundI).join("");
+      out.push("<span class=\"diff-del\">" + escapeHtml(delChunk) + "</span>");
+      i = foundI;
+    } else if(foundJ !== -1){
+      const insChunk = b.slice(j, foundJ).join("");
+      out.push("<span class=\"diff-ins\">" + escapeHtml(insChunk) + "</span>");
+      j = foundJ;
+    } else {
+      out.push("<span class=\"diff-del\">" + escapeHtml(a[i]) + "</span><span class=\"diff-ins\">" + escapeHtml(b[j]) + "</span>");
+      i++; j++;
+    }
+  }
+  if(i < m) out.push("<span class=\"diff-del\">" + escapeHtml(a.slice(i).join("")) + "</span>");
+  if(j < n) out.push("<span class=\"diff-ins\">" + escapeHtml(b.slice(j).join("")) + "</span>");
+  return out.join("");
+}
+
+function setLmStatus(msg, cls){
+  const el = document.getElementById("lmStatusMsg");
+  if(!el) return;
+  el.textContent = msg;
+  el.className = "lm-status" + (cls ? " " + cls : "");
+}
+
+async function checkLmStudioConnection(){
+  const ep = ((document.getElementById("lmEndpointInput").value || "").trim()).replace(/\/+$/, "");
+  if(!isLocalEndpoint(ep)){
+    setLmStatus("Blocked for privacy: endpoint must be localhost or 127.0.0.1 (e.g., http://localhost:1234/v1).", "err");
+    return { ok: false, reason: "non_local" };
+  }
+  safeStorageSet(LM_ENDPOINT_STORAGE_KEY, ep);
+  setLmStatus("Checking " + ep + "/models ...", "");
+  try{
+    const res = await fetch(ep + "/models", { method: "GET" });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const models = Array.isArray(data && data.data) ? data.data.map(x => x.id).filter(Boolean) : [];
+    const sel = document.getElementById("lmModelSelect");
+    if(sel && models.length > 0){
+      sel.innerHTML = models.map(id => "<option value=\"" + escapeHtml(id) + "\">" + escapeHtml(id) + "</option>").join("");
+      sel.value = models[0];
+    }
+    setLmStatus("Connected to LM Studio (" + (models.length > 0 ? models.length + " model" + (models.length > 1 ? "s" : "") + " loaded: " + models[0] : "server ready") + ").", "ok");
+    return { ok: true, models };
+  }catch(err){
+    setLmStatus("Could not reach LM Studio at " + ep + ". Start the Local Server in LM Studio and enable CORS (Developer → Server Settings).", "err");
+    return { ok: false, reason: "offline", error: String(err && err.message || err) };
+  }
+}
+
+async function runLmStudioRewrite(){
+  const rawInput = (document.getElementById("input").value || "").trim();
+  if(!rawInput){
+    setLmStatus("Paste a passage in the main Input box first before running a local rewrite.", "err");
+    return { ok: false, reason: "empty" };
+  }
+  const ep = ((document.getElementById("lmEndpointInput").value || "").trim()).replace(/\/+$/, "");
+  if(!isLocalEndpoint(ep)){
+    setLmStatus("Blocked for privacy: endpoint must be localhost or 127.0.0.1.", "err");
+    return { ok: false, reason: "non_local" };
+  }
+  safeStorageSet(LM_ENDPOINT_STORAGE_KEY, ep);
+  const model = (document.getElementById("lmModelSelect").value || "local-model").trim();
+
+  // Build surgical rewrite prompt using current scan hits
+  const prevMode = currentShieldMode;
+  currentShieldMode = "rewrite";
+  const rewritePrompt = buildShieldPrompt();
+  currentShieldMode = prevMode;
+
+  if(lmAbortController) lmAbortController.abort();
+  lmAbortController = typeof AbortController !== "undefined" ? new AbortController() : null;
+  const cancelBtn = document.getElementById("lmCancelBtn");
+  const runBtn = document.getElementById("lmRunBtn");
+  if(cancelBtn) cancelBtn.style.display = "inline-flex";
+  if(runBtn) runBtn.disabled = true;
+  setLmStatus("Generating local de-tell rewrite via " + model + " at " + ep + " ...", "");
+
+  try{
+    const res = await fetch(ep + "/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      signal: lmAbortController ? lmAbortController.signal : undefined,
+      body: JSON.stringify({
+        model: model,
+        temperature: 0.7,
+        messages: [
+          { role: "system", content: "You are a human editor. Return ONLY the rewritten passage with no preamble, no quotes around the passage, and no closing remarks." },
+          { role: "user", content: rewritePrompt }
+        ]
+      })
+    });
+    if(!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const content = data && data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content
+      ? String(data.choices[0].message.content).trim()
+      : "";
+    if(!content) throw new Error("Empty response from local model");
+
+    lastLmRewriteText = content;
+    const diffWrap = document.getElementById("lmDiffWrap");
+    const diffBox = document.getElementById("lmDiffPreview");
+    if(diffBox){
+      diffBox.innerHTML = buildWordDiffHtml(rawInput, content);
+      diffBox.classList.add("show");
+    }
+    if(diffWrap) diffWrap.style.display = "block";
+    setLmStatus("Local rewrite ready (" + countWords(content).toLocaleString() + " words). Review the diff below and click 'Apply Rewrite & Re-Scan'.", "ok");
+    return { ok: true, text: content };
+  }catch(err){
+    if(err && err.name === "AbortError"){
+      setLmStatus("Local rewrite cancelled.", "");
+      return { ok: false, reason: "aborted" };
+    }
+    setLmStatus("Local rewrite failed: " + (err && err.message ? err.message : "network error") + ". Verify LM Studio Local Server & CORS are enabled.", "err");
+    return { ok: false, reason: "error", error: String(err && err.message || err) };
+  } finally {
+    if(cancelBtn) cancelBtn.style.display = "none";
+    if(runBtn) runBtn.disabled = false;
+    lmAbortController = null;
+  }
+}
+
+function cancelLmStudioRewrite(){
+  if(lmAbortController){
+    lmAbortController.abort();
+    lmAbortController = null;
+  }
+}
+
+function applyLmStudioRewrite(){
+  if(!lastLmRewriteText) return false;
+  const inputEl = document.getElementById("input");
+  const orig = inputEl.value || "";
+  if(orig.trim().length > 0){
+    pushUndo(orig, "LM Rewrite");
+  }
+  inputEl.value = lastLmRewriteText;
+  safeStorageSet(DRAFT_STORAGE_KEY, lastLmRewriteText);
+  updateWordCountUI(countWords(lastLmRewriteText));
+  closeAllModals();
+  analyze();
+  showToast("Applied local LM Studio rewrite — Undo available");
+  return true;
+}
+
 function openShieldModal(mode){
   if(mode) currentShieldMode = mode;
   document.querySelectorAll("#shieldOverlay [data-smode]").forEach(b => {
@@ -3853,10 +4093,17 @@ function openShieldModal(mode){
   });
   const isWrap = currentShieldMode === "wrap";
   const isRewrite = currentShieldMode === "rewrite";
+  const isLm = currentShieldMode === "lmstudio";
   document.getElementById("shieldPromptInputBox").style.display = isWrap ? "block" : "none";
   document.getElementById("shieldDensityWrap").style.display = isWrap ? "inline-block" : "none";
-  document.getElementById("shieldControlsRow").style.display = isRewrite ? "none" : "flex";
-  document.getElementById("shieldOutput").value = buildShieldPrompt();
+  document.getElementById("shieldControlsRow").style.display = (isRewrite || isLm) ? "none" : "flex";
+  const lmPane = document.getElementById("lmStudioPane");
+  const outWrap = document.getElementById("shieldOutputWrap");
+  if(lmPane) lmPane.classList.toggle("active", isLm);
+  if(outWrap) outWrap.style.display = isLm ? "none" : "block";
+  if(!isLm){
+    document.getElementById("shieldOutput").value = buildShieldPrompt();
+  }
   lastFocusedBeforeModal = document.activeElement;
   document.getElementById("shieldOverlay").classList.add("open");
   document.getElementById("shieldClose").focus();
@@ -3887,6 +4134,14 @@ document.getElementById("copyShieldBtn").addEventListener("click", () => {
   const val = document.getElementById("shieldOutput").value;
   if(val) copyTextFallback(val, "Anti-Tell Prompt");
 });
+document.getElementById("lmCheckBtn").addEventListener("click", checkLmStudioConnection);
+document.getElementById("lmRunBtn").addEventListener("click", runLmStudioRewrite);
+document.getElementById("lmCancelBtn").addEventListener("click", cancelLmStudioRewrite);
+document.getElementById("lmApplyBtn").addEventListener("click", applyLmStudioRewrite);
+const savedLmEp = safeStorageGet(LM_ENDPOINT_STORAGE_KEY);
+if(savedLmEp && isLocalEndpoint(savedLmEp)){
+  document.getElementById("lmEndpointInput").value = savedLmEp;
+}
 document.getElementById("shieldClose").addEventListener("click", closeAllModals);
 document.getElementById("shieldOverlay").addEventListener("click", (e) => {
   if(e.target.id === "shieldOverlay") closeAllModals();
