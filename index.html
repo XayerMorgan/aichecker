@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v3.9.0 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v4.0.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -322,6 +322,23 @@
   .diff-preview-box.show{display:block;}
   .diff-del{background:rgba(223,91,67,.25);color:#ffb3a3;text-decoration:line-through;padding:0 2px;border-radius:3px;}
   .diff-ins{background:rgba(91,189,126,.24);color:#b7f5c7;padding:0 2px;border-radius:3px;font-weight:600;}
+  .batch-section{
+    display:none;
+    margin-top:22px;
+    background:var(--panel);
+    border:1px solid rgba(224,164,59,.45);
+    border-radius:12px;
+    padding:20px;
+    min-width:0;
+    overflow:hidden;
+  }
+  .batch-section.show{display:block;}
+  .batch-summary-pills{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 12px;}
+  .batch-pill{
+    font-family:var(--mono);font-size:12px;color:var(--ink);
+    background:var(--panel-deep);border:1px solid var(--panel-line);
+    padding:5px 10px;border-radius:999px;
+  }
   .revision-delta-row{
     display:none;
     align-items:center;
@@ -1140,7 +1157,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v3.9.0</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v4.0.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -1152,7 +1169,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v3.9.0 &bull; Lexicon 2026-12</span>
+      <span class="version-tag" id="versionTag">v4.0.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1180,7 +1197,7 @@
         </div>
       </div>
 
-      <textarea id="input" aria-label="Passage to analyze" placeholder="Paste, type, or drag &amp; drop a .txt / .md file here (150+ words recommended for a stable rate score)..."></textarea>
+      <textarea id="input" aria-label="Passage to analyze" placeholder="Paste, type, or drag &amp; drop one or multiple .txt / .md files here (150+ words recommended for a stable rate score)..."></textarea>
       <div id="spanInspectorBar" class="span-inspector-bar" role="status" aria-live="polite">
         <div class="span-inspector-meta" id="spanInspectorMeta">Click any highlighted span or signal chip to inspect its rule &amp; source.</div>
         <div class="span-inspector-nav">
@@ -1212,8 +1229,8 @@
           Analyze Text
         </button>
         <button type="button" id="clearBtn" class="secondary">Clear</button>
-        <button type="button" id="importFileBtn" class="secondary" title="Load a local .txt or .md draft (or drag &amp; drop onto the editor)">&#128194; Import .txt/.md</button>
-        <input type="file" id="fileImportInput" accept=".txt,.md,.markdown,.text,text/plain,text/markdown" style="display:none;" aria-hidden="true">
+        <button type="button" id="importFileBtn" class="secondary" title="Load one or multiple local .txt/.md drafts (or drag &amp; drop onto the editor)">&#128194; Import .txt/.md</button>
+        <input type="file" id="fileImportInput" accept=".txt,.md,.markdown,.text,text/plain,text/markdown" multiple style="display:none;" aria-hidden="true">
         <button type="button" id="undoBtn" class="secondary" style="display:none;" title="Restore previous text before Clear, Auto-Clean, or Import">&#8617; Undo</button>
         <div class="wc-pill" id="wcPill" title="150+ words recommended for stable per-1,000-word rate scoring">
           <span class="wc-dot" id="wcDot"></span>
@@ -1398,7 +1415,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v3.9.0):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v4.0.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1410,6 +1427,35 @@
       </div>
     </section>
   </main>
+
+  <!-- Batch Multi-File Audit Triage Section (Shown when 2+ files dropped/imported) -->
+  <section class="batch-section" id="batchAuditSection" aria-label="Batch Multi-File Audit Triage">
+    <div class="panel-head-row" style="margin-bottom:4px;">
+      <h2>&#128193; Batch Multi-File Audit Triage (Ranked by AI Tell Density)</h2>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="secondary" id="exportBatchCsvBtn">&#128202; Export CSV</button>
+        <button type="button" class="secondary" id="exportBatchJsonBtn">&#128203; Export JSON</button>
+        <button type="button" class="secondary" id="clearBatchBtn">Close Batch</button>
+      </div>
+    </div>
+    <div class="batch-summary-pills" id="batchSummaryPills"></div>
+    <div class="study-table-wrap">
+      <table class="study-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>File Name</th>
+            <th>Score &amp; Band</th>
+            <th>Words</th>
+            <th>Likely Style Era</th>
+            <th>Top Signal</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="batchAuditBody"></tbody>
+      </table>
+    </div>
+  </section>
 
   <!-- Empirical Evidence Base Table -->
   <section class="ref-section" aria-label="Evidence Base">
@@ -1474,7 +1520,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v3.9.0</strong> (tells.yaml v3.9.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v4.0.0</strong> (tells.yaml v4.0.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1485,7 +1531,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v3.9.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v4.0.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1637,7 +1683,7 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v3.9.0)</h3>
+      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v4.0.0)</h3>
       <div class="rule-search-bar">
         <input type="text" id="ruleSearchInput" class="rule-search-input" placeholder="Filter rules by ID, keyword, era (e.g. '2026', 'Gemini', 'delve', 'Tier 4')...">
       </div>
@@ -1664,6 +1710,9 @@
 
       <h3>Version Changelog</h3>
       <ul>
+        <li><strong>v4.0.0 (2026-12-20):</strong> Added <strong>Batch Multi-File Audit Triage</strong> (drop or select up to 50 <code>.txt</code>/<code>.md</code> files at once for a ranked AI-density table, 1-click Inspect in Workbench, and <strong>CSV / JSON</strong> batch export).</li>
+        <li><strong>v3.9.0 (2026-12-20):</strong> Added opt-in <strong>Local LM Studio Rewrite Bridge</strong> (<code>http://localhost:1234/v1</code>) inside the Anti-Tell Prompt Shield with localhost-only privacy guard, model auto-detection, <code>AbortController</code> cancel, XSS-safe <strong>Word-Level Before/After Diff</strong>, and Undoable Apply &amp; Re-Scan.</li>
+        <li><strong>v3.8.0 (2026-12-20):</strong> Added <strong>Rule-Aware Inline Per-Span Micro-Rewrite Suggestions</strong> (1-click hyphen restoration, contractions, copula fixes, AI-vocabulary swaps with case preservation, and Undo) plus exact <code>Edit in Editor</code> cursor selection jump.</li>
         <li><strong>v3.7.0 (2026-12-20):</strong> Added local <strong>Drag-and-Drop / File Picker Import (<code>.txt</code>/<code>.md</code>)</strong> with 2 MB &amp; binary guardrails, 1-click <strong>Standalone Audit Report Export (<code>.md</code> &amp; self-contained <code>.html</code>)</strong>, and power-user keyboard shortcuts (<code>Ctrl+Enter</code>, <code>Alt+H</code>, <code>Alt+C</code>, <code>Alt+S</code>).</li>
         <li><strong>v3.6.0 (2026-12-20):</strong> Added <strong>1-Click Local Safe Artifact Cleaner</strong> (strips <code>U+202F</code>/ZWSP, <code>oaicite</code>, <code>utm_source=chatgpt.com</code>, chat openers/closers, mixed curly/straight quotes, and mid-sentence <code>**bold**</code>), <strong>Live Revision Baseline Delta</strong> (<code>Before X &rarr; Now Y</code>), <strong>Non-Destructive Undo</strong>, and iframe-safe <code>localStorage</code> draft auto-save.</li>
         <li><strong>v3.5.0 (2026-12-20):</strong> Fixed 375px mobile horizontal overflow (<code>.header-actions</code> flex-shrink), fixed <code>Gemini Stealth Essay (2026)</code> era classification bug, unified single-source version tags, added <strong>Precision Span Jump &amp; Inspector Bar</strong> (Prev/Next span navigation), added <code>prefers-reduced-motion</code> support, keyboard-accessible accordion buttons, and automated verification suite (<code>tests/verify.mjs</code>).</li>
@@ -1682,7 +1731,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v3.9.0</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v4.0.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1754,8 +1803,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "3.9.0";
-const LEXICON_VERSION = "3.9.0";
+const APP_VERSION = "4.0.0";
+const LEXICON_VERSION = "4.0.0";
 const LAST_UPDATED = "2026-12-20";
 const DRAFT_STORAGE_KEY = "aichecker_draft_v3";
 const GENRE_STORAGE_KEY = "aichecker_genre_v3";
@@ -1772,7 +1821,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v3.9.0 Rule Definitions
+// Embedded tells.yaml v4.0.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",
@@ -2895,6 +2944,267 @@ function handleFileObject(file){
   reader.readAsText(file);
 }
 
+let lastBatchResults = [];
+
+function evaluateTextCore(rawText, genreKey){
+  const gKey = genreKey || "web";
+  const baseline = GENRE_BASELINES[gKey] || GENRE_BASELINES.web;
+  const words = countWords(rawText);
+  if(words === 0){
+    return { score: 0, band: "low", bandLabel: "EMPTY", likelyEra: "Empty", words: 0, aiHits: 0, topSignal: "—" };
+  }
+  const normText = rawText.normalize ? rawText.normalize("NFC") : rawText;
+  const findings = [];
+  let t1Count = 0, t3HighCount = 0, t3EraRaw = 0, t4Count = 0, humanRaw = 0;
+
+  RULES.forEach(rule => {
+    const targetStr = rule.tier === 1 ? rawText : normText;
+    rule.re.lastIndex = 0;
+    let m;
+    while((m = rule.re.exec(targetStr)) !== null){
+      const hit = { term: m[0].trim(), tier: rule.tier, cat: rule.cat, rule_id: rule.id, era: rule.era, weight: rule.weight };
+      findings.push(hit);
+      if(rule.cat === "t1") t1Count++;
+      else if(rule.cat === "t3_high") t3HighCount++;
+      else if(rule.cat === "t3_era") t3EraRaw += (rule.weight || 1.5);
+      else if(rule.cat === "t4") t4Count++;
+      else if(rule.cat === "human") humanRaw += (rule.weight || -3.0);
+      if(m.index === rule.re.lastIndex) rule.re.lastIndex++;
+    }
+  });
+
+  const unicodeHits = scanRawUnicode(rawText);
+  unicodeHits.forEach(h => findings.push(h));
+  const punctStats = analyzePunctuationAndTypography(rawText, words, baseline.emDash);
+  punctStats.hits.forEach(h => findings.push(h));
+  const t5Result = analyzeTier5Syntax(normText, words, baseline);
+  t5Result.hits.forEach(h => findings.push(h));
+  const t6Result = analyzeTier6Formatting(normText, words);
+  t6Result.hits.forEach(h => findings.push(h));
+
+  let classic8Count = 0;
+  CLASSIC_8_WORDS.forEach(w => {
+    const matches = normText.match(new RegExp("\\b" + w + "\\b", "gi"));
+    if(matches) classic8Count += matches.length;
+  });
+  const classic8Rate = words > 0 ? (classic8Count / words) * 1000 : 0;
+
+  const rateScale = words >= 150 ? Math.min(1.25, 380 / words) : 1.0;
+  const t1Pts = t1Count > 0 ? 90 : 0;
+  const t2Pts = Math.min(35,
+    Math.min(25, unicodeHits.length * 8) +
+    (punctStats.isElevated ? 10 : 0) +
+    (punctStats.mixedQuotes ? 3 : 0) +
+    Math.min(8, punctStats.colonSemiCount * 2) +
+    (punctStats.hasStrippedOvercorrection ? Math.min(14, Math.round(punctStats.strippedHyphenCount * 1.5)) : 0)
+  );
+  const t3Pts = Math.min(40, Math.min(25, t3HighCount * 3.0 * rateScale) + Math.min(15, t3EraRaw * rateScale));
+  const t4Pts = Math.min(30, t4Count * 4.0 * rateScale);
+  const t5Pts = t5Result.points;
+  const t6Pts = Math.min(20, t6Result.points * rateScale);
+  const humanPts = Math.max(-25, humanRaw);
+  const tiersAbove5 = [t1Pts, t2Pts, t3Pts, t4Pts, t5Pts, t6Pts].filter(v => v >= 5).length;
+  const coBonus = tiersAbove5 >= 3 ? 10 : 0;
+
+  let totalScore = t1Pts + t2Pts + t3Pts + t4Pts + t5Pts + t6Pts + coBonus + humanPts;
+  if(t1Pts >= 90) totalScore = Math.max(90, totalScore);
+  const finalScore = Math.max(0, Math.min(100, Math.round(totalScore)));
+
+  let band = "low", bandLabel = "LOW", bandCls = "band-low";
+  if(t1Pts >= 90){ band = "artifact"; bandLabel = "ARTIFACT 90+"; bandCls = "band-art"; }
+  else if(finalScore >= 60){ band = "high"; bandLabel = "HIGH AI"; bandCls = "band-high"; }
+  else if(finalScore >= 30){ band = "mixed"; bandLabel = "MIXED"; bandCls = "band-mod"; }
+
+  const eraVotes = {
+    "2023–24 GPT-4 Style": 0,
+    "2024–25 GPT-4o Style": 0,
+    "2025–26 GPT-5 Style": 0,
+    "2025–26+ Grok / Social Creator-Bot": 0,
+    "2026+ Gemini 3 / Opus 5.5 / GPT-6": 0
+  };
+  findings.forEach(f => {
+    if(!f.era) return;
+    if(f.era.indexOf("Grok") !== -1 || f.era.indexOf("Creator-Bot") !== -1) eraVotes["2025–26+ Grok / Social Creator-Bot"] += 3.5;
+    if((f.era.indexOf("2026") !== -1 || f.era.indexOf("Gemini") !== -1 || f.era.indexOf("2025-26+") !== -1) && f.era.indexOf("Grok") === -1 && f.era.indexOf("Creator-Bot") === -1) eraVotes["2026+ Gemini 3 / Opus 5.5 / GPT-6"] += 3;
+    if(f.era.indexOf("GPT-5") !== -1 || (f.era.indexOf("2025") !== -1 && f.era.indexOf("Grok") === -1 && f.era.indexOf("Gemini") === -1 && f.era.indexOf("2026") === -1 && f.era.indexOf("2025-26+") === -1)) eraVotes["2025–26 GPT-5 Style"] += 2.5;
+    if(f.era.indexOf("2024-25") !== -1) eraVotes["2024–25 GPT-4o Style"] += 2;
+    if(f.era.indexOf("2023-24") !== -1) eraVotes["2023–24 GPT-4 Style"] += 2.5;
+  });
+  if(classic8Rate >= 2.0) eraVotes["2023–24 GPT-4 Style"] += 4;
+  if(punctStats.isElevated) eraVotes["2024–25 GPT-4o Style"] += 3;
+  if(punctStats.ratePer1k < 0.2 && punctStats.colonSemiCount >= 2 && finalScore >= 40){
+    eraVotes["2026+ Gemini 3 / Opus 5.5 / GPT-6"] += 4;
+  }
+  let likelyEra = "Undetermined";
+  let maxVote = 2;
+  Object.keys(eraVotes).forEach(k => { if(eraVotes[k] > maxVote){ maxVote = eraVotes[k]; likelyEra = k; } });
+  if(finalScore < 25 && t1Pts === 0) likelyEra = "Human / Pre-2022 Baseline";
+  if(words < 150 && t1Pts === 0) likelyEra = "Not enough text (<150w)";
+
+  const aiFindings = findings.filter(f => f.tier > 0).sort((a, b) => a.tier - b.tier);
+  const topSignal = aiFindings.length > 0 ? "[" + aiFindings[0].rule_id + "] " + String(aiFindings[0].term || "").slice(0, 34) : "Human-consistent";
+  return { score: finalScore, band, bandLabel, bandCls, likelyEra, words, aiHits: aiFindings.length, topSignal };
+}
+
+function runBatchAudit(items, genreKey){
+  const capped = (items || []).slice(0, 50);
+  const gKey = genreKey || document.getElementById("genreSelect").value || "web";
+  const rows = [];
+  let skipped = 0;
+
+  capped.forEach(item => {
+    const name = String(item && item.name || "untitled.txt");
+    const content = String(item && item.content || "");
+    if(!content.trim() || content.length > 2 * 1024 * 1024 || content.indexOf("\u0000") !== -1){
+      skipped++;
+      return;
+    }
+    const res = evaluateTextCore(content, gKey);
+    rows.push({
+      name: name,
+      content: content,
+      genre: gKey,
+      score: res.score,
+      band: res.band,
+      bandLabel: res.bandLabel,
+      bandCls: res.bandCls,
+      words: res.words,
+      likelyEra: res.likelyEra,
+      aiHits: res.aiHits,
+      topSignal: res.topSignal
+    });
+  });
+
+  rows.sort((a, b) => b.score - a.score || b.aiHits - a.aiHits);
+  lastBatchResults = rows;
+  renderBatchAudit(skipped);
+  return { count: rows.length, skipped, rows };
+}
+
+function renderBatchAudit(skippedCount){
+  const sec = document.getElementById("batchAuditSection");
+  const pillsEl = document.getElementById("batchSummaryPills");
+  const bodyEl = document.getElementById("batchAuditBody");
+  if(!sec || !pillsEl || !bodyEl) return;
+  if(lastBatchResults.length === 0){
+    sec.classList.remove("show");
+    return;
+  }
+  const total = lastBatchResults.length;
+  const high = lastBatchResults.filter(r => r.score >= 60).length;
+  const mixed = lastBatchResults.filter(r => r.score >= 30 && r.score < 60).length;
+  const low = lastBatchResults.filter(r => r.score < 30).length;
+  const avg = Math.round(lastBatchResults.reduce((s, r) => s + r.score, 0) / total);
+
+  pillsEl.innerHTML =
+    "<span class=\"batch-pill\">Files: <strong>" + total + "</strong>" + (skippedCount ? " (" + skippedCount + " skipped)" : "") + "</span>" +
+    "<span class=\"batch-pill\" style=\"color:var(--red-bright);\">High/Artifact (&ge;60): <strong>" + high + "</strong></span>" +
+    "<span class=\"batch-pill\" style=\"color:var(--amber);\">Mixed (30–59): <strong>" + mixed + "</strong></span>" +
+    "<span class=\"batch-pill\" style=\"color:var(--green);\">Human (&lt;30): <strong>" + low + "</strong></span>" +
+    "<span class=\"batch-pill\">Avg Score: <strong>" + avg + "/100</strong></span>";
+
+  bodyEl.innerHTML = lastBatchResults.map((r, idx) =>
+    "<tr>" +
+      "<td style=\"font-family:var(--mono);\">" + (idx + 1) + "</td>" +
+      "<td><strong>" + escapeHtml(r.name) + "</strong></td>" +
+      "<td><span class=\"score-band " + r.bandCls + "\">" + r.score + "/100 " + escapeHtml(r.bandLabel) + "</span></td>" +
+      "<td style=\"font-family:var(--mono);\">" + r.words.toLocaleString() + "</td>" +
+      "<td style=\"font-size:12px;\">" + escapeHtml(r.likelyEra) + "</td>" +
+      "<td style=\"font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);\">" + escapeHtml(r.topSignal) + "</td>" +
+      "<td><button type=\"button\" class=\"secondary\" data-batch-inspect=\"" + idx + "\" style=\"padding:4px 10px;min-height:30px;font-size:12px;\">Inspect</button></td>" +
+    "</tr>"
+  ).join("");
+
+  bodyEl.querySelectorAll("[data-batch-inspect]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      inspectBatchItem(parseInt(btn.getAttribute("data-batch-inspect"), 10));
+    });
+  });
+  sec.classList.add("show");
+}
+
+function inspectBatchItem(idx){
+  if(idx < 0 || idx >= lastBatchResults.length) return false;
+  const item = lastBatchResults[idx];
+  const res = loadTextFromFileContent(item.content, item.name);
+  if(res.ok){
+    const ws = document.getElementById("mainWorkspace");
+    if(ws && ws.scrollIntoView) ws.scrollIntoView({ behavior: "smooth", block: "start" });
+  }
+  return res.ok;
+}
+
+function csvCell(v){
+  const s = String(v == null ? "" : v);
+  const safe = /^[=+\-@]/.test(s) ? "'" + s : s;
+  return "\"" + safe.replace(/"/g, "\"\"") + "\"";
+}
+
+function buildBatchCsv(){
+  const header = ["rank","file_name","score","band","words","ai_hits","likely_era","top_signal"].map(csvCell).join(",");
+  const lines = lastBatchResults.map((r, idx) =>
+    [idx + 1, r.name, r.score, r.band, r.words, r.aiHits, r.likelyEra, r.topSignal].map(csvCell).join(",")
+  );
+  return [header].concat(lines).join("\n");
+}
+
+function buildBatchJson(){
+  return JSON.stringify({
+    app_version: APP_VERSION,
+    generated_at: new Date().toISOString(),
+    file_count: lastBatchResults.length,
+    results: lastBatchResults.map((r, idx) => ({
+      rank: idx + 1,
+      file_name: r.name,
+      score: r.score,
+      band: r.band,
+      words: r.words,
+      ai_hits: r.aiHits,
+      likely_era: r.likelyEra,
+      top_signal: r.topSignal
+    }))
+  }, null, 2);
+}
+
+function handleFileList(fileList){
+  const files = Array.from(fileList || []);
+  if(files.length === 0) return;
+  if(files.length === 1){
+    handleFileObject(files[0]);
+    return;
+  }
+  const capped = files.slice(0, 50);
+  const loaded = [];
+  let remaining = capped.length;
+  capped.forEach(f => {
+    if(f.size > 2 * 1024 * 1024){
+      loaded.push({ name: f.name, content: "" });
+      remaining--;
+      if(remaining === 0) finishBatchLoad(loaded);
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      loaded.push({ name: f.name, content: String(reader.result || "") });
+      remaining--;
+      if(remaining === 0) finishBatchLoad(loaded);
+    };
+    reader.onerror = () => {
+      loaded.push({ name: f.name, content: "" });
+      remaining--;
+      if(remaining === 0) finishBatchLoad(loaded);
+    };
+    reader.readAsText(f);
+  });
+}
+
+function finishBatchLoad(loaded){
+  const res = runBatchAudit(loaded, document.getElementById("genreSelect").value || "web");
+  showToast("Batch audited " + res.count + " file" + (res.count === 1 ? "" : "s") + (res.skipped ? " (" + res.skipped + " skipped)" : ""));
+  const sec = document.getElementById("batchAuditSection");
+  if(sec && sec.scrollIntoView) sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
+}
+
 function buildMarkdownReport(){
   if(!lastJsonSchema) return "";
   const data = JSON.parse(lastJsonSchema);
@@ -3661,8 +3971,7 @@ document.getElementById("importFileBtn").addEventListener("click", () => {
   document.getElementById("fileImportInput").click();
 });
 document.getElementById("fileImportInput").addEventListener("change", (e) => {
-  const f = e.target.files && e.target.files[0];
-  if(f) handleFileObject(f);
+  if(e.target.files && e.target.files.length > 0) handleFileList(e.target.files);
   e.target.value = "";
 });
 const inputDropZone = document.getElementById("input");
@@ -3676,8 +3985,19 @@ inputDropZone.addEventListener("dragleave", () => {
 inputDropZone.addEventListener("drop", (e) => {
   e.preventDefault();
   inputDropZone.classList.remove("drag-over");
-  const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
-  if(f) handleFileObject(f);
+  if(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0){
+    handleFileList(e.dataTransfer.files);
+  }
+});
+document.getElementById("exportBatchCsvBtn").addEventListener("click", () => {
+  if(lastBatchResults.length > 0) downloadFile(buildBatchCsv(), "ai-tell-batch-v" + APP_VERSION + ".csv", "text/csv;charset=utf-8");
+});
+document.getElementById("exportBatchJsonBtn").addEventListener("click", () => {
+  if(lastBatchResults.length > 0) downloadFile(buildBatchJson(), "ai-tell-batch-v" + APP_VERSION + ".json", "application/json;charset=utf-8");
+});
+document.getElementById("clearBatchBtn").addEventListener("click", () => {
+  lastBatchResults = [];
+  document.getElementById("batchAuditSection").classList.remove("show");
 });
 document.getElementById("exportMdBtn").addEventListener("click", () => {
   const md = buildMarkdownReport();

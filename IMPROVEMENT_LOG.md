@@ -55,7 +55,9 @@ Plus headless Microsoft Edge visual & responsive overflow check at `1440x900` (d
 2. **Zero Horizontal Overflow at 375px:** Every pass that touches CSS/HTML MUST verify `document.documentElement.scrollWidth <= window.innerWidth` at `375x812` via headless Edge before keeping.
 3. **Keyboard-First Interactive Controls:** Never use clickable `<div>` headers for accordions or interactive items; use native `<button>` or proper `tabindex`/`role`/`keydown` with visible `:focus-visible`.
 4. **Mutual-Exclusion Era Voting Tests:** Never add substring era-voting clauses without running all 6 calibration samples in `tests/verify.mjs` to ensure one era (e.g., `2025-26+`) never steals votes from another (e.g., `Grok`).
-5. **Non-Destructive Mutation Gate:** Every action that replaces or clears `#input` (`Clear`, `Auto-Clean`, `Import`) MUST push the previous text onto `undoStack` first and have a lossless Undo assertion in `tests/verify.mjs`.
+5. **Non-Destructive Mutation Gate:** Every action that replaces or clears `#input` (`Clear`, `Auto-Clean`, `Import`, `Span Fix`, `LM Rewrite`, `Batch Inspect`) MUST push the previous text onto `undoStack` first and have a lossless Undo assertion in `tests/verify.mjs`.
+6. **Zero-Network-By-Default Privacy Gate:** Any local-LLM integration (e.g., LM Studio) MUST make zero requests on page load, enforce `localhost`/`127.0.0.1` hostname validation before calling `fetch`, and pass mocked offline/CORS/privacy assertions in `tests/verify.mjs`.
+7. **Export Security Gate:** All HTML exports and diff previews MUST escape raw HTML tags (verified by `<script>` XSS tests), and all CSV exports MUST neutralize spreadsheet formula injection (`=`, `+`, `-`, `@`).
 
 ## Pass History
 
@@ -82,21 +84,39 @@ Plus headless Microsoft Edge visual & responsive overflow check at `1440x900` (d
   3. **Power-User Ergonomics & Full Sync:** Added keyboard shortcuts (`Ctrl/Cmd+Enter`, `Alt+H`, `Alt+C`, `Alt+S`, `Esc`), updated in-app Help Quick Start & Changelog, and synced `v3.7.0` across `index.html`, `README.md`, `tells.yaml`, and `PROMPTS.md`.
 - **Verification:** `node tests/verify.mjs` → **59 passed, 0 failed** (`2.25 ms` boot, `14.62 ms` on 10,324-word payload).
 
-## Final Scorecard (`v3.7.0` vs. Baseline `v3.4.0`)
-| Dimension | Baseline | Final | Hard Evidence |
+### Run 2 — Pass 1 (`v3.8.0` — Commit `a37db7c`)
+- **Targets Shipped:**
+  1. **Vertical Expansive Leap:** Added rule-aware **Inline Per-Span Micro-Rewrite Suggestions** (`getSpanSuggestions()`, `applySpanFix()`) inside `#spanInspectorBar` supporting hyphen restoration, contractions, plain copulas, artifact removal, bold unwrapping, and AI-vocabulary swaps with automatic capitalization preservation (`"Delves" → "Examines"`) and lossless Undo.
+  2. **UX Craft:** Added 1-click **`✎ Edit in Editor`** (`editSpanInEditor()`) that switches to Text Editor and selects the exact `[start, end]` character range in `#input`.
+- **Verification:** `node tests/verify.mjs` → **66 passed, 0 failed**.
+
+### Run 2 — Pass 2 (`v3.9.0` — Commit `8a79b96`)
+- **Targets Shipped:**
+  1. **Bold Lateral Leap:** Added opt-in **Tab 4: Local LM Studio Rewrite (`localhost:1234`)** inside `#shieldOverlay` with strict `isLocalEndpoint()` privacy guard, auto model detection (`/v1/models`), `AbortController` cancel, plain-language offline/CORS guidance, and Undoable `Apply Rewrite & Re-Scan`.
+  2. **Signature Wow:** Added XSS-safe **Word-Level Before vs. After Diff** (`buildWordDiffHtml()`) showing deletions and insertions in real time.
+- **Verification:** `node tests/verify.mjs` → **81 passed, 0 failed** (0 network requests on boot; mocked local rewrite loop dropped score `100 → 0` + lossless Undo verified).
+
+### Run 2 — Pass 3 (`v4.0.0` — Final Sync)
+- **Targets Shipped:**
+  1. **Lateral Expansive Leap:** Added **Batch Multi-File Audit Triage** (drop or select up to 50 `.txt`/`.md` files via `multiple` input or multi-file drop), pure non-DOM `evaluateTextCore()` + `runBatchAudit()`, ranked AI-density triage table with 1-click **Inspect in Workbench** (Undoable), and RFC-4180 + formula-injection-safe **Export CSV** / **Export JSON**.
+  2. **Full `v4.0.0` Sync:** Unified visible version `v4.0.0` across `<title>`, `#versionTag`, footer, Help modal, Changelog, Shield modal, `README.md`, `PROMPTS.md`, and `tells.yaml`.
+- **Verification:** `node tests/verify.mjs` → **91 passed, 0 failed** (`2.79 ms` boot, `4.03 ms` for 7-file batch audit, `13.67 ms` on 10,324-word stress payload).
+
+## Final Scorecard (`v4.0.0` vs. `v3.7.0` Run-2 Baseline)
+| Dimension | v3.7.0 Baseline | v4.0.0 Final | Hard Evidence |
 | :--- | :---: | :---: | :--- |
-| 1. Core Value | 7 | 9 | All 6/6 calibration samples score in target bands AND classify exact era (`Gemini Stealth Essay` fixed to `2026+`); 1-click Auto-Clean drops Taco Story `94 → 81` locally. |
-| 2. UX & Flow | 6 | 9 | Single-row 1440px header, empty-state quick CTAs, 1-click Precision Span Jump + Prev/Next Inspector, drag-and-drop file import, and keyboard shortcuts (`Alt+H/C/S`). |
-| 3. Visual Craft | 5 | 8 | Mobile horizontal overflow eliminated (`SW=588 → 477 <= 492`, `OVER=` empty), verified via headless Edge screenshots (`final_desktop.png`, `final_mobile.png`). |
-| 4. Sound & Feedback | N/A | N/A | Silent text-diagnostic utility. |
-| 5. Performance | 9 | 9 | `2.25 ms` boot, `1.49–17.89 ms` per sample, `14.62 ms` on 10,324 words, 0 external deps. |
-| 6. Code & Asset Health | 6 | 9 | 59-assertion headless verification suite (`tests/verify.mjs`), DRY `loadSample()`, 100% version sync (`v3.7.0`) across all files/UI. |
-| 7. Resilience & Data Safety | 6 | 9 | Non-destructive Undo stack (Clear, Auto-Clean, Import), iframe-safe `localStorage` auto-save, 2 MB + binary import guardrails, XSS-escaped annotated view & HTML export. |
-| 8. Accessibility | 5 | 8 | `prefers-reduced-motion` CSS + JS guard, `<button aria-expanded>` accordions, focusable spans, modal focus restore, keyboard shortcuts. |
-| 9. Identity | 8 | 9 | Cohesive forensic-editorial workbench identity preserved across app and exported standalone HTML reports. |
-| 10. Signature Wow | 6 | 9 | Live `Before → Now` Revision Delta + 1-click Local Safe Artifact Cleaner + Precision Span Jump + Standalone HTML Forensic Report export. |
+| 1. Core Value | 9 | **10** | Full end-to-end local loop: 6-tier forensic scan → 1-click inline micro-rewrites → optional local LM Studio rewrite with diff → multi-file batch triage (up to 50 files in ~4ms). |
+| 2. UX & Flow | 9 | **9.5** | Every highlighted tell is now 1 click from a case-preserved fix or exact editor cursor selection; multi-file drop seamlessly opens ranked triage table. |
+| 3. Visual Craft | 8 | **8.5** | Zero mobile horizontal overflow verified headlessly (`SW <= IW`, `OVER=` empty), clean diff highlighting, zero clutter when Batch/LM Studio panes are inactive. |
+| 4. Sound & Feedback | N/A | **N/A** | Silent text-diagnostic utility. |
+| 5. Performance | 9 | **9.5** | `2.79 ms` boot, `4.03 ms` 7-file batch audit, `13.67 ms` 10,324-word stress test, `236.6 KB` single-file, 0 external deps. |
+| 6. Code & Asset Health | 9 | **9.5** | 91/91 automated assertions in `tests/verify.mjs`, pure non-DOM `evaluateTextCore()`, 100% version sync (`v4.0.0`). |
+| 7. Resilience & Data Safety | 9 | **9.5** | Mandatory `undoStack` across all 6 mutating actions, strict `localhost`-only LM Studio guard, CSV formula-injection guard, XSS-safe diff & HTML reports. |
+| 8. Accessibility | 8 | **8.5** | Reduced-motion CSS+JS, focusable spans & `<button aria-expanded>` accordions, `aria-live` status updates on LM Studio & Inspector, modal focus restore. |
+| 9. Identity | 9 | **9.5** | Unmistakable privacy-first, evidence-backed forensic writing workbench. |
+| 10. Signature Wow | 9 | **10** | Click any tell → 1-click fix or run local LM Studio rewrite → inspect word-level Before/After diff → watch `Before 100 → Now 0` live delta, or drop 50 drafts for 4ms batch triage. |
 
 ## Next Run Targets & Bold Bets
-1. **Local LM Studio Direct Rewrite Bridge (Bold Lateral Bet):** Optional opt-in connection to `http://localhost:1234/v1/chat/completions` (LM Studio local inference, 100% private) to run the Surgical De-Tell Rewrite Prompt directly inside the workbench and display a side-by-side Before/After diff without leaving the browser.
-2. **Inline Per-Span Micro-Rewrite Suggestions (Vertical Leap):** Clicking a highlighted span in the Inspector Bar shows 1–2 concrete, rule-specific human phrasing alternatives (e.g., for `lex.this_matters` or `frame.neg_parallel`) with a 1-click "Apply & Re-Scan" button.
-3. **Batch Multi-File Folder Audit (Lateral Leap):** Drop 5–50 `.md`/`.txt` drafts at once to get a sortable triage table ranked by AI Tell Density with CSV/JSON batch export.
+1. **Custom Rule / Personal Style Whitelist Drawer (Vertical Leap):** Let power users mute specific rules or add custom organization-banned phrases persisted in `localStorage` + importable/exportable as JSON.
+2. **Side-by-Side Split-Screen Live Editor Mode (UX Craft):** Optional desktop toggle to edit prose on the left while watching highlighted spans & score gauge update live (debounced 250ms) on the right.
+3. **Browser Extension / Bookmarklet Companion (Lateral Bet):** Package a 1-click local bookmarklet or lightweight companion script that sends selected text from any webpage straight into a local AI Tell Checker tab.

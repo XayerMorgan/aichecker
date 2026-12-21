@@ -1,8 +1,8 @@
-# Anti-Tell Writing Prompts & System Instructions (`v3.7.0`)
+# Anti-Tell Writing Prompts & System Instructions (`v4.0.0`)
 
 Ready-to-paste instructions for **Google Gems**, **OpenAI Custom GPTs**, **Claude Projects**, **Grok Post Bots**, **LM Studio System Prompts**, and **Standalone Chat Prefaces**.
 
-Designed directly against the 6-Tier detection architecture in [`tells.yaml`](./tells.yaml) (`v3.7.0` — Kobak et al. 2025, Liang et al. 2024, Reinhart et al. *PNAS* 2025, Graphite Oct 2026, and Wikipedia WikiProject AI Cleanup Oct 2026).
+Designed directly against the 6-Tier detection architecture in [`tells.yaml`](./tells.yaml) (`v4.0.0` — Kobak et al. 2025, Liang et al. 2024, Reinhart et al. *PNAS* 2025, Graphite Oct 2026, and Wikipedia WikiProject AI Cleanup Oct 2026).
 
 ---
 

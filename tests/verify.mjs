@@ -175,6 +175,10 @@ const api = vm.runInContext(`({
   checkLmStudioConnection,
   runLmStudioRewrite,
   applyLmStudioRewrite,
+  runBatchAudit,
+  inspectBatchItem,
+  buildBatchCsv,
+  buildBatchJson,
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -446,6 +450,39 @@ assert(afterLm.score < beforeLm.parsed.score, `Score dropped after local rewrite
 api.performUndo();
 assert(getEl("input").value === api.samples.ai2026, "Undo after LM Studio rewrite restores exact original draft");
 console.log(`  - LM Studio local loop: model="${connRes.models[0]}", score ${beforeLm.parsed.score} -> ${afterLm.score} (+ Undo verified)`);
+
+// 8. Pass 3 (v4.0.0): Batch Multi-File Audit Triage & CSV/JSON Export
+console.log("\n[8] Batch Multi-File Audit Triage & CSV/JSON Export:");
+const tBatch0 = performance.now();
+const batchRes = api.runBatchAudit([
+  { name: "1776_human.txt", content: api.samples.human1776 },
+  { name: "=FORMULA_ATTACK.md", content: api.samples.ai2024 },
+  { name: "taco_story.md", content: api.samples.taco },
+  { name: "stealth_essay.txt", content: api.samples.stealth },
+  { name: "grok_post.md", content: api.samples.grok },
+  { name: "bad_binary.bin", content: "BIN\u0000DATA" },
+  { name: "empty.txt", content: "   " }
+], "web");
+const batchMs = performance.now() - tBatch0;
+assert(batchRes.count === 5 && batchRes.skipped === 2, `Batch expected 5 valid + 2 skipped, got ${batchRes.count}/${batchRes.skipped}`);
+assert(batchRes.rows[0].score >= batchRes.rows[batchRes.rows.length - 1].score, "Batch results sorted highest-to-lowest score");
+assert(batchRes.rows[batchRes.rows.length - 1].name === "1776_human.txt", "1776 Human Control ranked lowest in batch");
+assert(batchMs < 150, `Batch audit took ${batchMs.toFixed(1)}ms (budget <150ms)`);
+
+const csvOut = api.buildBatchCsv();
+assert(csvOut.includes(`"'=FORMULA_ATTACK.md"`), "CSV neutralizes spreadsheet formula injection (=)");
+assert(csvOut.split("\n").length === 6, "CSV has header + 5 rows");
+
+const batchJson = JSON.parse(api.buildBatchJson());
+assert(batchJson.app_version === ver && batchJson.file_count === 5, "Batch JSON matches app version & count");
+
+// Inspect batch item loads into editor + Undo restores prior text
+const beforeInspect = getEl("input").value;
+assert(api.inspectBatchItem(0), "inspectBatchItem(0) succeeds");
+assert(getEl("input").value === batchRes.rows[0].content, "inspectBatchItem loads ranked #1 file into editor");
+api.performUndo();
+assert(getEl("input").value === beforeInspect, "Undo after Batch Inspect restores prior draft");
+console.log(`  - Audited 5 valid + 2 skipped files in ${batchMs.toFixed(2)}ms | Top: ${batchRes.rows[0].name} (${batchRes.rows[0].score}/100) | Lowest: ${batchRes.rows[4].name} (${batchRes.rows[4].score}/100)`);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);
