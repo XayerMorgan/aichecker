@@ -190,6 +190,7 @@ const api = vm.runInContext(`({
   resetStyleProfile,
   buildBookmarkletCode,
   applyUrlHashPayload,
+  setEditorTab,
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -565,6 +566,21 @@ assert(getEl("genreSelect").value === "academic", "#genre= parameter applied");
 api.performUndo();
 assert(getEl("input").value === prevBeforeHash, "Undo after Hash Load restores prior draft");
 console.log("  - Bookmarklet generator, #sample= deep-link, #text=&genre= intake (+ null-byte strip & Undo) verified.");
+
+// 12. Pass 1 (v4.4.0): Side-by-Side Split-Screen Live Editor & Highlighted Spans
+console.log("\n[12] Side-by-Side Split-Screen View:");
+runScan(api.samples.taco, "narrative");
+api.setEditorTab("split");
+assert(getEl("editorStage").classList.contains("split-mode"), "Split View activates .split-mode grid");
+assert(getEl("annotatedView").classList.contains("active"), "Split View keeps annotatedView active");
+assert(getEl("input").style.display === "block", "Split View keeps textarea visible alongside spans");
+api.focusSpan(0);
+assert(getEl("editorStage").classList.contains("split-mode"), "focusSpan preserves split-mode");
+api.editSpanInEditor(0);
+assert(getEl("editorStage").classList.contains("split-mode"), "editSpanInEditor preserves split-mode");
+api.setEditorTab("edit");
+assert(!getEl("editorStage").classList.contains("split-mode"), "Switching back to Edit exits split-mode");
+console.log("  - Split View toggle, dual visibility, and span-focus/edit preservation verified.");
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);
