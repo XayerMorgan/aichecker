@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v4.5.0 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v4.6.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -1272,7 +1272,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v4.5.0</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v4.6.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -1284,7 +1284,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v4.5.0 &bull; Lexicon 2026-12</span>
+      <span class="version-tag" id="versionTag">v4.6.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1548,7 +1548,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v4.5.0):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v4.6.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1653,7 +1653,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v4.5.0</strong> (tells.yaml v4.5.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v4.6.0</strong> (tells.yaml v4.6.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1664,7 +1664,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v4.5.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v4.6.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1825,7 +1825,7 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon, Rule Muting &amp; Custom Style Profile (tells.yaml v4.5.0)</h3>
+      <h3>Interactive Lexicon, Rule Muting &amp; Custom Style Profile (tells.yaml v4.6.0)</h3>
       <div class="profile-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <strong style="font-size:13px;color:var(--amber);">Custom House-Style Banned Phrases (Tier 3 &bull; +2.5 pts each)</strong>
@@ -1869,6 +1869,9 @@
 
       <h3>Version Changelog</h3>
       <ul>
+        <li><strong>v4.6.0 (2026-12-30):</strong> Added zero-dependency <strong>Node CLI Companion (<code>aichecker-cli.mjs</code>)</strong> reusing <code>index.html</code>'s exact engine for single files, recursive directories, stdin piping, Custom Style Profiles (<code>--profile</code>), CI/CD exit-1 gates (<code>--threshold N</code>), and table/JSON/CSV output.</li>
+        <li><strong>v4.5.0 (2026-12-30):</strong> Added <strong>Paragraph-Level Heatmap Minimap</strong> showing per-paragraph AI tell density (<code>clean/low/mod/high/artifact</code>) with 1-click jump to each paragraph's first tell.</li>
+        <li><strong>v4.4.0 (2026-12-30):</strong> Added <strong>Side-by-Side Split-Screen View</strong> (<code>Split View</code> tab) displaying Text Editor and live Highlighted Spans simultaneously while preserving split mode during span focus and editing.</li>
         <li><strong>v4.3.0 (2026-12-30):</strong> Added <strong>1-Click Browser Bookmarklet Companion</strong> and client-side URL hash intake (<code>#text=...&amp;genre=...</code> and <code>#sample=grok|taco|stealth|2026|2024|1776</code>) for instant zero-permission scanning from any webpage.</li>
         <li><strong>v4.2.0 (2026-12-30):</strong> Added <strong>Custom Style Profile</strong> (per-rule muting in Rule Explorer &amp; Span Inspector, regex-safe Custom House-Style Banned Phrases, JSON profile export/import, and automatic Prompt Shield sync).</li>
         <li><strong>v4.1.0 (2026-12-30):</strong> Added opt-in <strong>Live Auto-Scan Mode</strong> (<code>Live: ON/OFF</code>, 280 ms debounce, 25k-char performance guardrail, jitter-free live gauge updates).</li>
@@ -1893,7 +1896,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v4.5.0</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v4.6.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1965,8 +1968,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "4.5.0";
-const LEXICON_VERSION = "4.5.0";
+const APP_VERSION = "4.6.0";
+const LEXICON_VERSION = "4.6.0";
 const LAST_UPDATED = "2026-12-30";
 const DRAFT_STORAGE_KEY = "aichecker_draft_v3";
 const GENRE_STORAGE_KEY = "aichecker_genre_v3";
@@ -1985,7 +1988,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v4.5.0 Rule Definitions
+// Embedded tells.yaml v4.6.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",

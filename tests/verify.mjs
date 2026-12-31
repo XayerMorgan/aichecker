@@ -7,6 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import vm from "node:vm";
+import { spawnSync } from "node:child_process";
 import { performance } from "node:perf_hooks";
 
 const ROOT = process.cwd();
@@ -596,6 +597,28 @@ assert(hm.every(p => p.firstSpanIdx >= 0), "Every hot paragraph maps to a jumpab
 runScan("Just one single short paragraph with no breaks.", "web");
 assert(!getEl("paraHeatmapWrap").classList.contains("show"), "Heatmap hidden for single-paragraph text");
 console.log(`  - 5-paragraph stealth heatmap: [${hm.map(p => `P${p.index}:${p.heat}(${p.aiCount})`).join(", ")}]`);
+
+// 14. Pass 3 (v4.6.0): Zero-Dependency Node CLI Companion (aichecker-cli.mjs)
+console.log("\n[14] Node CLI Companion (aichecker-cli.mjs):");
+const cliPath = path.join(ROOT, "aichecker-cli.mjs");
+const verRun = spawnSync(process.execPath, [cliPath, "--version"], { encoding: "utf8" });
+assert(verRun.status === 0 && verRun.stdout.trim() === `aichecker v${ver}`, `CLI --version expected "aichecker v${ver}", got "${verRun.stdout.trim()}"`);
+
+const jsonRun = spawnSync(process.execPath, [cliPath, "README.md", "--json"], { encoding: "utf8" });
+assert(jsonRun.status === 0, `CLI README.md --json exited ${jsonRun.status}`);
+const cliJson = JSON.parse(jsonRun.stdout);
+assert(cliJson.app_version === ver && cliJson.file_count === 1 && cliJson.results[0].words > 100, "CLI --json returns valid schema & word count");
+
+const csvRun = spawnSync(process.execPath, [cliPath, "README.md", "--csv"], { encoding: "utf8" });
+assert(csvRun.status === 0 && csvRun.stdout.includes(`"rank","file","score"`), "CLI --csv outputs valid header");
+
+// Stdin piping + CI/CD --threshold exit code 1 (fail) and exit code 0 (pass)
+const failGate = spawnSync(process.execPath, [cliPath, "--stdin", "--threshold", "60"], { input: api.samples.ai2026, encoding: "utf8" });
+assert(failGate.status === 1, `CLI --threshold 60 on 2026 AI sample should exit 1, got ${failGate.status}`);
+
+const passGate = spawnSync(process.execPath, [cliPath, "--stdin", "--genre", "oratory", "--threshold", "60"], { input: api.samples.human1776, encoding: "utf8" });
+assert(passGate.status === 0, `CLI --threshold 60 on 1776 Human Control should exit 0, got ${passGate.status}`);
+console.log(`  - CLI --version, --json, --csv, --stdin, and CI/CD --threshold (exit 1 on AI / exit 0 on Human) verified.`);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);

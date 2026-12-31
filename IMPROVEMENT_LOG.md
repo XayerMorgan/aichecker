@@ -111,9 +111,15 @@ Plus headless Microsoft Edge visual & responsive overflow check at `1440x900` (d
 - **Targets Shipped:** Added **Custom Style Profile** (per-rule muting in Rule Explorer & Span Inspector, regex-safe Custom House-Style Banned Phrases tested against `C++` and `(unclosed_paren`, JSON export/import round-trip, active profile badge, and automatic Prompt Shield sync).
 - **Verification:** `node tests/verify.mjs` → **106 passed, 0 failed**.
 
-### Run 3 — Pass 3 (`v4.3.0` — Final Sync)
+### Run 3 — Pass 3 (`v4.3.0` — Commit `df8e333`)
 - **Targets Shipped:** Added **1-Click Browser Bookmarklet Companion** (`buildBookmarkletCode()`) and client-side **URL-Hash Intake** (`#text=...&genre=...` and `#sample=grok|taco|stealth|2026|2024|1776`, null-byte stripping, Undoable Hash Load), plus full `v4.3.0` sync across all docs and UI surfaces.
 - **Verification:** `node tests/verify.mjs` → **114 passed, 0 failed** (`5.01 ms` boot, `20.52 ms` on 10,324 words, `IW=492 SW=477 OVER=`).
+
+### Run 4 — All 3 Bold Bets (`v4.4.0` → `v4.6.0`)
+- **`v4.4.0` (Commit `373bf57`):** Added **Side-by-Side Split-Screen View** (`Split View` tab showing Text Editor + live Highlighted Spans simultaneously, preserving split mode during span focus & edit).
+- **`v4.5.0` (Commit `11206db`):** Added **Paragraph-Level Heatmap Minimap** (`computeParagraphHeatmap()`, `renderParagraphHeatmap()`) color-coding every paragraph (`clean/low/mod/high/art`) with 1-click jump to each paragraph's first tell.
+- **`v4.6.0` (Final Sync):** Added zero-dependency **Node CLI Companion (`aichecker-cli.mjs`)** reusing `index.html`'s exact `evaluateTextCore()` engine for single files, recursive directories, `--stdin`, `--profile`, `--threshold` CI/CD exit-1 gates, and table/JSON/CSV output.
+- **Verification:** `node tests/verify.mjs` → **131 passed, 0 failed** (including live CLI `--version`, `--json`, `--csv`, `--stdin`, and `--threshold` exit code 0/1 tests) + headless Edge zero mobile overflow (`IW=492 SW=477 OVER=`).
 
 ## Final Scorecard (`v4.3.0` vs. `v4.0.0` Run-3 Baseline)
 | Dimension | v4.0.0 Baseline | v4.3.0 Final | Hard Evidence |
