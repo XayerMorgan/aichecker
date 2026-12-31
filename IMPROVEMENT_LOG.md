@@ -58,6 +58,7 @@ Plus headless Microsoft Edge visual & responsive overflow check at `1440x900` (d
 5. **Non-Destructive Mutation Gate:** Every action that replaces or clears `#input` (`Clear`, `Auto-Clean`, `Import`, `Span Fix`, `LM Rewrite`, `Batch Inspect`) MUST push the previous text onto `undoStack` first and have a lossless Undo assertion in `tests/verify.mjs`.
 6. **Zero-Network-By-Default Privacy Gate:** Any local-LLM integration (e.g., LM Studio) MUST make zero requests on page load, enforce `localhost`/`127.0.0.1` hostname validation before calling `fetch`, and pass mocked offline/CORS/privacy assertions in `tests/verify.mjs`.
 7. **Export Security Gate:** All HTML exports and diff previews MUST escape raw HTML tags (verified by `<script>` XSS tests), and all CSV exports MUST neutralize spreadsheet formula injection (`=`, `+`, `-`, `@`).
+8. **User-Regex & Hash-Input Sanitization Gate:** Every user-supplied phrase or URL hash intake MUST escape regex metacharacters (`C++`, `(paren`) and strip null bytes (`\u0000`) with explicit hostile-input tests in `tests/verify.mjs`.
 
 ## Pass History
 
@@ -102,21 +103,33 @@ Plus headless Microsoft Edge visual & responsive overflow check at `1440x900` (d
   2. **Full `v4.0.0` Sync:** Unified visible version `v4.0.0` across `<title>`, `#versionTag`, footer, Help modal, Changelog, Shield modal, `README.md`, `PROMPTS.md`, and `tells.yaml`.
 - **Verification:** `node tests/verify.mjs` → **91 passed, 0 failed** (`2.79 ms` boot, `4.03 ms` for 7-file batch audit, `13.67 ms` on 10,324-word stress payload).
 
-## Final Scorecard (`v4.0.0` vs. `v3.7.0` Run-2 Baseline)
-| Dimension | v3.7.0 Baseline | v4.0.0 Final | Hard Evidence |
+### Run 3 — Pass 1 (`v4.1.0` — Commit `b4c76fc`)
+- **Targets Shipped:** Added opt-in **Live Auto-Scan Mode** (`Live: ON/OFF` toggle persisted in `localStorage`, 280 ms debounce, auto-pauses >25,000 chars for 60 fps ergonomics, jitter-free `analyze({ live: true })` skipping empty-input error flash).
+- **Verification:** `node tests/verify.mjs` → **97 passed, 0 failed**.
+
+### Run 3 — Pass 2 (`v4.2.0` — Commit `f1e4b62`)
+- **Targets Shipped:** Added **Custom Style Profile** (per-rule muting in Rule Explorer & Span Inspector, regex-safe Custom House-Style Banned Phrases tested against `C++` and `(unclosed_paren`, JSON export/import round-trip, active profile badge, and automatic Prompt Shield sync).
+- **Verification:** `node tests/verify.mjs` → **106 passed, 0 failed**.
+
+### Run 3 — Pass 3 (`v4.3.0` — Final Sync)
+- **Targets Shipped:** Added **1-Click Browser Bookmarklet Companion** (`buildBookmarkletCode()`) and client-side **URL-Hash Intake** (`#text=...&genre=...` and `#sample=grok|taco|stealth|2026|2024|1776`, null-byte stripping, Undoable Hash Load), plus full `v4.3.0` sync across all docs and UI surfaces.
+- **Verification:** `node tests/verify.mjs` → **114 passed, 0 failed** (`5.01 ms` boot, `20.52 ms` on 10,324 words, `IW=492 SW=477 OVER=`).
+
+## Final Scorecard (`v4.3.0` vs. `v4.0.0` Run-3 Baseline)
+| Dimension | v4.0.0 Baseline | v4.3.0 Final | Hard Evidence |
 | :--- | :---: | :---: | :--- |
-| 1. Core Value | 9 | **10** | Full end-to-end local loop: 6-tier forensic scan → 1-click inline micro-rewrites → optional local LM Studio rewrite with diff → multi-file batch triage (up to 50 files in ~4ms). |
-| 2. UX & Flow | 9 | **9.5** | Every highlighted tell is now 1 click from a case-preserved fix or exact editor cursor selection; multi-file drop seamlessly opens ranked triage table. |
-| 3. Visual Craft | 8 | **8.5** | Zero mobile horizontal overflow verified headlessly (`SW <= IW`, `OVER=` empty), clean diff highlighting, zero clutter when Batch/LM Studio panes are inactive. |
+| 1. Core Value | 10 | **10** | Complete end-to-end local suite: 6-tier forensic scan, live auto-scan, custom house-style profiles & rule muting, inline micro-rewrites, LM Studio local rewrite + diff, 50-file batch triage, and 1-click bookmarklet intake. |
+| 2. UX & Flow | 9.5 | **10** | Zero-click live scoring while editing (`Live: ON`), 1-click Mute Rule right from Span Inspector, and 1-click webpage highlight → scan via bookmarklet. |
+| 3. Visual Craft | 8.5 | **9** | Zero mobile horizontal overflow verified headlessly (`IW=492 SW=477 OVER=`), crisp active profile badge & Live ON indicator without crowding the workspace. |
 | 4. Sound & Feedback | N/A | **N/A** | Silent text-diagnostic utility. |
-| 5. Performance | 9 | **9.5** | `2.79 ms` boot, `4.03 ms` 7-file batch audit, `13.67 ms` 10,324-word stress test, `236.6 KB` single-file, 0 external deps. |
-| 6. Code & Asset Health | 9 | **9.5** | 91/91 automated assertions in `tests/verify.mjs`, pure non-DOM `evaluateTextCore()`, 100% version sync (`v4.0.0`). |
-| 7. Resilience & Data Safety | 9 | **9.5** | Mandatory `undoStack` across all 6 mutating actions, strict `localhost`-only LM Studio guard, CSV formula-injection guard, XSS-safe diff & HTML reports. |
-| 8. Accessibility | 8 | **8.5** | Reduced-motion CSS+JS, focusable spans & `<button aria-expanded>` accordions, `aria-live` status updates on LM Studio & Inspector, modal focus restore. |
-| 9. Identity | 9 | **9.5** | Unmistakable privacy-first, evidence-backed forensic writing workbench. |
-| 10. Signature Wow | 9 | **10** | Click any tell → 1-click fix or run local LM Studio rewrite → inspect word-level Before/After diff → watch `Before 100 → Now 0` live delta, or drop 50 drafts for 4ms batch triage. |
+| 5. Performance | 9.5 | **9.5** | `5.01 ms` boot, `6.51 ms` 7-file batch audit, `20.52 ms` 10,324-word stress test, >25k-char Live Scan auto-pause guardrail, `255.4 KB` single-file, 0 external deps. |
+| 6. Code & Asset Health | 9.5 | **10** | `114/114` automated assertions in `tests/verify.mjs`, 100% version sync (`v4.3.0`) across all UI & docs. |
+| 7. Resilience & Data Safety | 9.5 | **10** | Mandatory Undo across all 7 mutating actions (including Hash Load), regex-metacharacter escaping (`C++`, `(paren`), null-byte stripping, strict localhost-only LM Studio guard, CSV/HTML security gates. |
+| 8. Accessibility | 8.5 | **9** | `aria-pressed` Live toggle, reduced-motion CSS+JS, focusable spans & `<button aria-expanded>` accordions, `aria-live` status regions, modal focus restore. |
+| 9. Identity | 9.5 | **10** | Category-defining, zero-dependency, privacy-first forensic writing workbench. |
+| 10. Signature Wow | 10 | **10** | Highlight text on any site → click Bookmarklet → Live Scan updates as you edit or click 1-click fixes → export portable Style Profile & standalone HTML audit report. |
 
 ## Next Run Targets & Bold Bets
-1. **Custom Rule / Personal Style Whitelist Drawer (Vertical Leap):** Let power users mute specific rules or add custom organization-banned phrases persisted in `localStorage` + importable/exportable as JSON.
-2. **Side-by-Side Split-Screen Live Editor Mode (UX Craft):** Optional desktop toggle to edit prose on the left while watching highlighted spans & score gauge update live (debounced 250ms) on the right.
-3. **Browser Extension / Bookmarklet Companion (Lateral Bet):** Package a 1-click local bookmarklet or lightweight companion script that sends selected text from any webpage straight into a local AI Tell Checker tab.
+1. **Side-by-Side Split-Screen Live Editor & Highlighted Spans View (UX Craft):** Optional wide-screen toggle showing the Text Editor and live Highlighted Spans side-by-side simultaneously on `>=1280px` monitors.
+2. **Paragraph-Level Heatmap Minimap (Visual Craft):** Visual vertical strip beside the editor showing which paragraphs carry the highest AI Tell Density so long 3,000+ word drafts can be triaged at a glance.
+3. **CLI Companion (`npx` / `node aichecker-cli.mjs`) (Lateral Bet):** Thin Node CLI wrapper reusing `index.html`'s exact `evaluateTextCore()` engine for CI/CD pre-commit editorial checks and folder-wide Markdown linting.

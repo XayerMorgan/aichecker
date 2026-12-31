@@ -124,6 +124,7 @@ const sandbox = {
   JSON,
   Error,
   URL,
+  URLSearchParams,
   AbortController,
   performance,
   fetch: (...args) => { fetchCallCount++; return mockFetchImpl(...args); },
@@ -187,6 +188,8 @@ const api = vm.runInContext(`({
   exportStyleProfileJson,
   importStyleProfileJson,
   resetStyleProfile,
+  buildBookmarkletCode,
+  applyUrlHashPayload,
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -541,6 +544,27 @@ const goodImp = api.importStyleProfileJson(exportedProf);
 assert(goodImp.ok && goodImp.muted === 1 && goodImp.custom === 3, "Profile JSON round-trip restored 1 muted + 3 custom");
 api.resetStyleProfile(true);
 console.log("  - Rule muting, regex-hostile custom phrases ('C++', '(unclosed_paren'), Prompt Shield sync, and JSON round-trip verified.");
+
+// 11. Pass 3 (v4.3.0): URL-Hash Intake & Browser Bookmarklet Companion
+console.log("\n[11] URL-Hash Intake & Browser Bookmarklet Companion:");
+const bm = api.buildBookmarkletCode("https://example.local/aichecker/index.html");
+assert(bm.startsWith("javascript:(()=>{") && bm.includes("#text="), "Bookmarklet generates valid javascript: URI with #text= hash");
+
+const sampleHash = api.applyUrlHashPayload("#sample=taco");
+assert(sampleHash.ok && sampleHash.mode === "sample" && sampleHash.sample === "taco", "#sample=taco deep-link loads Taco Story");
+assert(JSON.parse(api.getLastJson()).score >= 85, "#sample=taco auto-scans accurately");
+
+const badSample = api.applyUrlHashPayload("#sample=nonexistent");
+assert(!badSample.ok && badSample.reason === "unknown_sample", "Unknown #sample= rejected cleanly");
+
+const prevBeforeHash = getEl("input").value;
+const textHash = api.applyUrlHashPayload("#genre=academic&text=" + encodeURIComponent("This matters\u0000 because it delves into meticulous framing."));
+assert(textHash.ok && textHash.mode === "text", "#text= hash payload loads and scans");
+assert(!getEl("input").value.includes("\u0000"), "Null bytes stripped from #text= hash payload");
+assert(getEl("genreSelect").value === "academic", "#genre= parameter applied");
+api.performUndo();
+assert(getEl("input").value === prevBeforeHash, "Undo after Hash Load restores prior draft");
+console.log("  - Bookmarklet generator, #sample= deep-link, #text=&genre= intake (+ null-byte strip & Undo) verified.");
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);

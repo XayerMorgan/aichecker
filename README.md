@@ -1,4 +1,4 @@
-# AI Tell Checker (`v4.0.0`)
+# AI Tell Checker (`v4.3.0`)
 
 **Evidence-Based, Multi-Tier & Era-Calibrated AI Writing Diagnostic Scanner + Anti-Tell Prompt Shield**  
 *100% Client-Side HTML/CSS/JS • Google Sites & 375px Mobile Ready • Versioned `tells.yaml` Lexicon*
@@ -43,17 +43,18 @@
 
 ---
 
-## ⚡ Local Workbench, Micro-Rewrites, LM Studio Bridge & Batch Triage (`v3.5.0–v4.0.0`)
+## ⚡ Local Workbench, Live Scan, Custom Profiles, LM Studio Bridge & Batch Triage (`v3.5.0–v4.3.0`)
 
+- **Live Auto-Scan Mode (`v4.1.0`):** Opt-in `Live: ON/OFF` toggle re-scans automatically as you edit (280 ms debounce, auto-pauses above 25k chars for 60 fps ergonomics, jitter-free gauge updates).
+- **Custom Style Profile & Rule Muting (`v4.2.0`):** Mute/unmute any built-in rule from the Span Inspector or Rule Explorer, add regex-safe **Custom House-Style Banned Phrases** (automatically synced to the Surgical Rewrite Prompt), and export/import portable `.json` team profiles.
+- **1-Click Browser Bookmarklet & `#text=` / `#sample=` Hash Intake (`v4.3.0`):** Copy a zero-permission bookmarklet from the Help modal to highlight text on any webpage and scan it locally via client-side URL hash (never sent to any server).
 - **Precision Span Jump, Inspector & 1-Click Micro-Rewrites (`v3.8.0`):** Click any Top Matched Signal chip, Category Hit card, or highlighted span to spotlight it with `◀ Prev / Next ▶` navigation, rule-aware 1-click fixes (hyphen restoration, contractions, plain copulas, case-preserved vocabulary swaps), and an exact `✎ Edit in Editor` cursor-selection jump.
 - **Local LM Studio Rewrite Bridge & Word-Level Diff (`v3.9.0`):** Opt-in Tab 4 inside **⚡ Anti-Tell Prompt Shield** connects strictly to `http://localhost:1234/v1` (zero cloud calls), auto-detects loaded local models, executes the Surgical Rewrite Prompt with `AbortController` cancel, renders an XSS-safe **Before vs. After Word Diff**, and applies the rewrite with 1-click Undo.
 - **Batch Multi-File Audit Triage (`v4.0.0`):** Drop or select up to 50 `.txt`/`.md` drafts at once to get a ranked AI-density triage table, 1-click **Inspect** into the main workbench, and formula-safe **CSV** / **JSON** batch exports.
 - **✨ 1-Click Auto-Clean Safe Artifacts (`Alt+C`):** Deterministically strips invisible `U+202F`/zero-width Unicode, `oaicite`/`turn0search` citation tags, `?utm_source=chatgpt.com` trackers, `↩` footnote arrows, chat openers/closers, mixed curly/straight quotes, and mid-sentence `**bold**` — 100% locally with **1-Click Undo**.
-- **Live Revision Baseline Delta:** Automatically pins your initial scan score and displays live `Before X → Now Y (-Z pts)` deltas as you edit, micro-fix, auto-clean, or apply a local LM Studio rewrite.
-- **Standalone Report Export & Shortcuts:** Download full **📄 Markdown (`.md`)** or **🌐 Standalone HTML (`.html`)** forensic audit reports. Shortcuts: `Ctrl/Cmd+Enter` (Analyze), `Alt+H` (Toggle Highlighted Spans), `Alt+C` (Auto-Clean), `Alt+S` (Prompt Shield), `Esc` (Close Modal & Restore Focus).
-- **Automated Headless Verification:** Run `node tests/verify.mjs` to execute all **91** calibration, XSS, 10k-word stress, Auto-Clean, Micro-Rewrite, LM Studio Bridge, Batch Triage, and Report Export assertions.
+- **Standalone Report Export & Automated Tests:** Download full **📄 Markdown (`.md`)** or **🌐 Standalone HTML (`.html`)** forensic audit reports. Run `node tests/verify.mjs` to execute all **114** headless assertions.
 
-## ⚡ Anti-Tell Prompt Shield & Gem/GPT Builder (`v4.0.0`)
+## ⚡ Anti-Tell Prompt Shield & Gem/GPT Builder (`v4.3.0`)
 
 Click **⚡ Anti-Tell Prompt Shield** in the top bar (or see [`PROMPTS.md`](./PROMPTS.md)) to turn the checker's 6-Tier detection rules into a preventative prompt wrapper or system instruction:
 

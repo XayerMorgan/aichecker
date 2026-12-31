@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v4.2.0 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v4.3.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -1228,7 +1228,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v4.2.0</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v4.3.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -1240,7 +1240,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v4.2.0 &bull; Lexicon 2026-12</span>
+      <span class="version-tag" id="versionTag">v4.3.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1493,7 +1493,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v4.2.0):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v4.3.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1598,7 +1598,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v4.2.0</strong> (tells.yaml v4.2.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v4.3.0</strong> (tells.yaml v4.3.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1609,7 +1609,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v4.2.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v4.3.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1636,6 +1636,15 @@
         <li><code>Alt + S</code> — Open the Anti-Tell Prompt Shield modal.</li>
         <li><code>Esc</code> — Close any open modal and restore keyboard focus.</li>
       </ul>
+
+      <h3>1-Click Browser Bookmarklet (Zero Permissions, 100% Private)</h3>
+      <div class="profile-card">
+        <p style="font-size:12.5px;color:var(--ink-dim);margin:0 0 8px;">Highlight text on any webpage and click this bookmarklet to send it straight into AI Tell Checker via a client-side <code>#text=</code> URL hash (never sent to any server).</p>
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+          <input type="text" id="bookmarkletCodeInput" readonly class="lm-input" style="font-size:11.5px;" aria-label="Browser bookmarklet code">
+          <button type="button" class="secondary" id="copyBookmarkletBtn">&#128203; Copy Bookmarklet</button>
+        </div>
+      </div>
 
       <h3>Understanding the Score Bands (0–100)</h3>
       <ul>
@@ -1761,7 +1770,7 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon, Rule Muting &amp; Custom Style Profile (tells.yaml v4.2.0)</h3>
+      <h3>Interactive Lexicon, Rule Muting &amp; Custom Style Profile (tells.yaml v4.3.0)</h3>
       <div class="profile-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <strong style="font-size:13px;color:var(--amber);">Custom House-Style Banned Phrases (Tier 3 &bull; +2.5 pts each)</strong>
@@ -1805,6 +1814,9 @@
 
       <h3>Version Changelog</h3>
       <ul>
+        <li><strong>v4.3.0 (2026-12-30):</strong> Added <strong>1-Click Browser Bookmarklet Companion</strong> and client-side URL hash intake (<code>#text=...&amp;genre=...</code> and <code>#sample=grok|taco|stealth|2026|2024|1776</code>) for instant zero-permission scanning from any webpage.</li>
+        <li><strong>v4.2.0 (2026-12-30):</strong> Added <strong>Custom Style Profile</strong> (per-rule muting in Rule Explorer &amp; Span Inspector, regex-safe Custom House-Style Banned Phrases, JSON profile export/import, and automatic Prompt Shield sync).</li>
+        <li><strong>v4.1.0 (2026-12-30):</strong> Added opt-in <strong>Live Auto-Scan Mode</strong> (<code>Live: ON/OFF</code>, 280 ms debounce, 25k-char performance guardrail, jitter-free live gauge updates).</li>
         <li><strong>v4.0.0 (2026-12-20):</strong> Added <strong>Batch Multi-File Audit Triage</strong> (drop or select up to 50 <code>.txt</code>/<code>.md</code> files at once for a ranked AI-density table, 1-click Inspect in Workbench, and <strong>CSV / JSON</strong> batch export).</li>
         <li><strong>v3.9.0 (2026-12-20):</strong> Added opt-in <strong>Local LM Studio Rewrite Bridge</strong> (<code>http://localhost:1234/v1</code>) inside the Anti-Tell Prompt Shield with localhost-only privacy guard, model auto-detection, <code>AbortController</code> cancel, XSS-safe <strong>Word-Level Before/After Diff</strong>, and Undoable Apply &amp; Re-Scan.</li>
         <li><strong>v3.8.0 (2026-12-20):</strong> Added <strong>Rule-Aware Inline Per-Span Micro-Rewrite Suggestions</strong> (1-click hyphen restoration, contractions, copula fixes, AI-vocabulary swaps with case preservation, and Undo) plus exact <code>Edit in Editor</code> cursor selection jump.</li>
@@ -1826,7 +1838,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v4.2.0</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v4.3.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1898,8 +1910,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "4.2.0";
-const LEXICON_VERSION = "4.2.0";
+const APP_VERSION = "4.3.0";
+const LEXICON_VERSION = "4.3.0";
 const LAST_UPDATED = "2026-12-30";
 const DRAFT_STORAGE_KEY = "aichecker_draft_v3";
 const GENRE_STORAGE_KEY = "aichecker_genre_v3";
@@ -1918,7 +1930,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v4.2.0 Rule Definitions
+// Embedded tells.yaml v4.3.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",
@@ -4853,8 +4865,66 @@ if(savedProfileStr){
 }
 updateProfileUI();
 
+function buildBookmarkletCode(baseUrl){
+  const cleanBase = String(baseUrl || (typeof window !== "undefined" && window.location ? window.location.href.split("#")[0] : "index.html"));
+  return "javascript:(()=>{const t=String(window.getSelection&&window.getSelection()||'').trim();if(!t){alert('Highlight some text first, then click AI Tell Checker.');return;}window.open(" + JSON.stringify(cleanBase) + "+'#text='+encodeURIComponent(t.slice(0,16000)),'_blank','noopener');})();";
+}
+
+function applyUrlHashPayload(hashStr){
+  const raw = String(hashStr || "").replace(/^#/, "");
+  if(!raw) return { ok: false, reason: "empty" };
+  let params;
+  try{
+    params = new URLSearchParams(raw);
+  }catch(e){
+    return { ok: false, reason: "parse_error" };
+  }
+  const sampleKey = (params.get("sample") || "").toLowerCase().trim();
+  if(sampleKey){
+    const map = {
+      grok: [SAMPLE_GROK_POST, "social"],
+      taco: [SAMPLE_GEMINI_TACO, "narrative"],
+      stealth: [SAMPLE_GEMINI_STEALTH, "web"],
+      "2026": [SAMPLE_2026_AI, "web"],
+      "2024": [SAMPLE_2024_ARTIFACT, "web"],
+      "1776": [SAMPLE_HUMAN_1776, "oratory"]
+    };
+    if(map[sampleKey]){
+      loadSample(map[sampleKey][0], map[sampleKey][1]);
+      return { ok: true, mode: "sample", sample: sampleKey };
+    }
+    return { ok: false, reason: "unknown_sample" };
+  }
+  const textParam = params.get("text");
+  if(textParam !== null){
+    const cleaned = String(textParam).replace(/\u0000/g, "").slice(0, 32000).trim();
+    if(!cleaned) return { ok: false, reason: "empty_text" };
+    const genreParam = (params.get("genre") || "").toLowerCase().trim();
+    if(genreParam && GENRE_BASELINES[genreParam]){
+      document.getElementById("genreSelect").value = genreParam;
+    }
+    const inputEl = document.getElementById("input");
+    if(inputEl.value.trim().length > 0) pushUndo(inputEl.value, "Hash Load");
+    resetBaseline();
+    inputEl.value = cleaned;
+    updateWordCountUI(countWords(cleaned));
+    setEditorTab("edit");
+    analyze();
+    showToast("Loaded passage from URL hash (" + countWords(cleaned).toLocaleString() + " words)");
+    return { ok: true, mode: "text", words: countWords(cleaned) };
+  }
+  return { ok: false, reason: "no_payload" };
+}
+
+document.getElementById("copyBookmarkletBtn").addEventListener("click", () => {
+  const inp = document.getElementById("bookmarkletCodeInput");
+  if(inp && inp.value) copyTextFallback(inp.value, "Bookmarklet code");
+});
+const bmInp = document.getElementById("bookmarkletCodeInput");
+if(bmInp) bmInp.value = buildBookmarkletCode();
+
 renderRuleExplorer("");
-// Restore auto-saved draft if present (safe in sandboxed iframes)
+// Restore auto-saved draft if present (safe in sandboxed iframes), unless URL hash supplies a payload
 (function restoreSavedDraft(){
   const savedGenre = safeStorageGet(GENRE_STORAGE_KEY);
   if(savedGenre && GENRE_BASELINES[savedGenre]){
@@ -4864,10 +4934,14 @@ renderRuleExplorer("");
   if(savedLive === "1"){
     setLiveScanEnabled(true, true);
   }
-  const savedDraft = safeStorageGet(DRAFT_STORAGE_KEY);
-  if(savedDraft && savedDraft.trim().length > 0){
-    document.getElementById("input").value = savedDraft;
-    updateWordCountUI(countWords(savedDraft));
+  const hashStr = typeof window !== "undefined" && window.location ? window.location.hash : "";
+  const hashRes = hashStr ? applyUrlHashPayload(hashStr) : { ok: false };
+  if(!hashRes.ok){
+    const savedDraft = safeStorageGet(DRAFT_STORAGE_KEY);
+    if(savedDraft && savedDraft.trim().length > 0){
+      document.getElementById("input").value = savedDraft;
+      updateWordCountUI(countWords(savedDraft));
+    }
   }
 })();
 </script>
