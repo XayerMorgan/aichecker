@@ -191,6 +191,7 @@ const api = vm.runInContext(`({
   buildBookmarkletCode,
   applyUrlHashPayload,
   setEditorTab,
+  getParagraphHeatmap: () => typeof lastParagraphHeatmap !== "undefined" ? lastParagraphHeatmap : [],
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -581,6 +582,20 @@ assert(getEl("editorStage").classList.contains("split-mode"), "editSpanInEditor 
 api.setEditorTab("edit");
 assert(!getEl("editorStage").classList.contains("split-mode"), "Switching back to Edit exits split-mode");
 console.log("  - Split View toggle, dual visibility, and span-focus/edit preservation verified.");
+
+// 13. Pass 2 (v4.5.0): Paragraph-Level Heatmap Minimap
+console.log("\n[13] Paragraph-Level Heatmap Minimap:");
+runScan(api.samples.stealth, "web");
+const hm = api.getParagraphHeatmap();
+assert(hm.length === 5, `Gemini Stealth Essay should have 5 heatmap paragraphs, got ${hm.length}`);
+assert(getEl("paraHeatmapWrap").classList.contains("show"), "Heatmap strip visible for multi-paragraph text");
+assert(hm.some(p => p.heat === "high" || p.heat === "mod"), "Heatmap flags hot paragraphs on AI essay");
+assert(hm.every(p => p.firstSpanIdx >= 0), "Every hot paragraph maps to a jumpable firstSpanIdx");
+
+// Single-paragraph text hides heatmap strip cleanly
+runScan("Just one single short paragraph with no breaks.", "web");
+assert(!getEl("paraHeatmapWrap").classList.contains("show"), "Heatmap hidden for single-paragraph text");
+console.log(`  - 5-paragraph stealth heatmap: [${hm.map(p => `P${p.index}:${p.heat}(${p.aiCount})`).join(", ")}]`);
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v4.4.0 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v4.5.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -231,6 +231,34 @@
   @media (max-width:760px){
     .editor-stage.split-mode{grid-template-columns:minmax(0,1fr);}
   }
+  .para-heatmap-wrap{
+    display:none;
+    margin-top:10px;
+    padding:8px 10px;
+    background:rgba(255,255,255,.02);
+    border:1px solid var(--panel-line);
+    border-radius:8px;
+  }
+  .para-heatmap-wrap.show{display:block;}
+  .para-heatmap-head{
+    display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;
+    font-family:var(--mono);font-size:11px;color:var(--ink-dim);margin-bottom:6px;
+  }
+  .para-heatmap-strip{
+    display:flex;gap:4px;align-items:stretch;width:100%;min-height:24px;
+  }
+  .para-heat-cell{
+    flex:1 1 0;min-width:10px;border:1px solid rgba(255,255,255,.1);border-radius:4px;
+    padding:2px 4px;min-height:24px;font-family:var(--mono);font-size:10px;font-weight:700;
+    cursor:pointer;display:flex;align-items:center;justify-content:center;color:#0e1218;
+    transition:transform .12s ease, filter .12s ease;
+  }
+  .para-heat-cell:hover{transform:translateY(-1px);filter:brightness(1.15);}
+  .para-heat-cell.heat-clean{background:rgba(91,189,126,.35);color:#d8f7e0;}
+  .para-heat-cell.heat-low{background:rgba(224,164,59,.45);color:#fff2cc;}
+  .para-heat-cell.heat-mod{background:rgba(224,164,59,.85);color:#181203;}
+  .para-heat-cell.heat-high{background:rgba(223,91,67,.88);color:#fff;}
+  .para-heat-cell.heat-art{background:rgba(179,136,235,.9);color:#160c24;}
   .hl-t1{background:rgba(179,136,235,.35);color:#f3e6ff;border-bottom:2px solid var(--purple);padding:1px 4px;border-radius:3px;font-weight:600;}
   .hl-t2{background:rgba(77,196,212,.28);color:#d6f8fc;border-bottom:2px solid var(--cyan);padding:1px 4px;border-radius:3px;}
   .hl-t3{background:rgba(223,91,67,.30);color:#ffd9d1;border-bottom:2px solid var(--red-bright);padding:1px 4px;border-radius:3px;}
@@ -1244,7 +1272,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v4.4.0</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v4.5.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -1256,7 +1284,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v4.4.0 &bull; Lexicon 2026-12</span>
+      <span class="version-tag" id="versionTag">v4.5.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1300,6 +1328,14 @@
       <div id="editorStage" class="editor-stage">
         <textarea id="input" aria-label="Passage to analyze" placeholder="Paste, type, or drag &amp; drop one or multiple .txt / .md files here (150+ words recommended for a stable rate score)..."></textarea>
         <div id="annotatedView" class="annotated-box" aria-live="polite"></div>
+      </div>
+
+      <div id="paraHeatmapWrap" class="para-heatmap-wrap" aria-label="Paragraph AI tell density heatmap">
+        <div class="para-heatmap-head">
+          <span id="paraHeatmapLabel">Paragraph Density Heatmap</span>
+          <span>Click any paragraph block to jump</span>
+        </div>
+        <div id="paraHeatmapStrip" class="para-heatmap-strip"></div>
       </div>
 
       <div id="inputErrorBox" class="input-alert" role="alert" aria-live="assertive">
@@ -1512,7 +1548,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v4.4.0):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v4.5.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1617,7 +1653,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v4.4.0</strong> (tells.yaml v4.4.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v4.5.0</strong> (tells.yaml v4.5.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1628,7 +1664,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v4.4.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v4.5.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1789,7 +1825,7 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon, Rule Muting &amp; Custom Style Profile (tells.yaml v4.4.0)</h3>
+      <h3>Interactive Lexicon, Rule Muting &amp; Custom Style Profile (tells.yaml v4.5.0)</h3>
       <div class="profile-card">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
           <strong style="font-size:13px;color:var(--amber);">Custom House-Style Banned Phrases (Tier 3 &bull; +2.5 pts each)</strong>
@@ -1857,7 +1893,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v4.4.0</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v4.5.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1929,8 +1965,8 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "4.4.0";
-const LEXICON_VERSION = "4.4.0";
+const APP_VERSION = "4.5.0";
+const LEXICON_VERSION = "4.5.0";
 const LAST_UPDATED = "2026-12-30";
 const DRAFT_STORAGE_KEY = "aichecker_draft_v3";
 const GENRE_STORAGE_KEY = "aichecker_genre_v3";
@@ -1949,7 +1985,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v4.4.0 Rule Definitions
+// Embedded tells.yaml v4.5.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",
@@ -2754,6 +2790,94 @@ function editSpanInEditor(idx){
     inputEl.selectionEnd = s.end;
   }
   return true;
+}
+
+let lastParagraphHeatmap = [];
+
+function computeParagraphHeatmap(rawText, findings){
+  const text = String(rawText || "");
+  if(!text.trim()) return [];
+  const paras = [];
+  const re = /[^\n]+(?:\n(?!\s*\n)[^\n]+)*/g;
+  let m;
+  let idx = 0;
+  while((m = re.exec(text)) !== null){
+    const pText = m[0];
+    if(!pText.trim()) continue;
+    const start = m.index;
+    const end = m.index + pText.length;
+    const w = countWords(pText);
+    let aiCount = 0;
+    let hasArtifact = false;
+    (findings || []).forEach(f => {
+      if(f.tier > 0 && typeof f.start === "number" && f.start >= start && f.start < end){
+        aiCount++;
+        if(f.tier === 1) hasArtifact = true;
+      }
+    });
+    const firstSpanIdx = renderedSpans.findIndex(s => s.tier > 0 && s.start >= start && s.start < end);
+    const densityPer100 = w > 0 ? (aiCount / w) * 100 : 0;
+    let heat = "clean";
+    if(hasArtifact) heat = "art";
+    else if(aiCount >= 4 || densityPer100 >= 5.5) heat = "high";
+    else if(aiCount >= 2 || densityPer100 >= 2.5) heat = "mod";
+    else if(aiCount >= 1) heat = "low";
+    paras.push({
+      index: idx + 1,
+      start,
+      end,
+      words: w,
+      aiCount,
+      hasArtifact,
+      densityPer100: Number(densityPer100.toFixed(1)),
+      heat,
+      firstSpanIdx
+    });
+    idx++;
+  }
+  return paras;
+}
+
+function renderParagraphHeatmap(rawText, findings){
+  const wrap = document.getElementById("paraHeatmapWrap");
+  const strip = document.getElementById("paraHeatmapStrip");
+  const lbl = document.getElementById("paraHeatmapLabel");
+  lastParagraphHeatmap = computeParagraphHeatmap(rawText, findings);
+  if(!wrap || !strip) return lastParagraphHeatmap;
+  if(lastParagraphHeatmap.length < 2){
+    wrap.classList.remove("show");
+    strip.innerHTML = "";
+    return lastParagraphHeatmap;
+  }
+  const hotCount = lastParagraphHeatmap.filter(p => p.heat === "high" || p.heat === "art").length;
+  if(lbl){
+    lbl.textContent = "Paragraph Heatmap (" + lastParagraphHeatmap.length + " paragraphs" + (hotCount > 0 ? " • " + hotCount + " high-density" : "") + ")";
+  }
+  strip.innerHTML = "";
+  const showNumbers = lastParagraphHeatmap.length <= 16;
+  lastParagraphHeatmap.forEach(p => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "para-heat-cell heat-" + p.heat;
+    btn.textContent = showNumbers ? "P" + p.index : "";
+    btn.title = "P" + p.index + " (" + p.words + "w): " + p.aiCount + " AI tell" + (p.aiCount === 1 ? "" : "s") + " (" + p.densityPer100 + "/100w) — click to jump";
+    btn.setAttribute("aria-label", btn.title);
+    btn.addEventListener("click", () => {
+      if(p.firstSpanIdx !== -1){
+        focusSpan(p.firstSpanIdx);
+      } else {
+        if(currentEditorMode !== "split") setEditorTab("edit");
+        const inputEl = document.getElementById("input");
+        inputEl.focus();
+        if(typeof inputEl.setSelectionRange === "function"){
+          inputEl.setSelectionRange(p.start, p.end);
+        }
+      }
+    });
+    strip.appendChild(btn);
+  });
+  wrap.classList.add("show");
+  return lastParagraphHeatmap;
 }
 
 function updateSpanInspector(idx){
@@ -4097,6 +4221,7 @@ function analyze(opts){
   });
 
   document.getElementById("annotatedView").innerHTML = buildAnnotatedHtml(rawText, allFindings);
+  renderParagraphHeatmap(rawText, allFindings);
   updateSpanInspector(-1);
   lastFindings = allFindings.slice();
   lastScore = finalScore;
@@ -4281,6 +4406,9 @@ document.getElementById("clearBtn").addEventListener("click", () => {
   document.getElementById("results").style.display = "none";
   document.getElementById("resultsEmpty").style.display = "block";
   document.getElementById("annotatedView").innerHTML = "";
+  const hmWrap = document.getElementById("paraHeatmapWrap");
+  if(hmWrap) hmWrap.classList.remove("show");
+  lastParagraphHeatmap = [];
   setEditorTab("edit");
 });
 document.getElementById("undoBtn").addEventListener("click", performUndo);
