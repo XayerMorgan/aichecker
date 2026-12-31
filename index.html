@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Tell Checker v4.1.0 — Visual AI Style &amp; Pattern Scanner</title>
+<title>AI Tell Checker v4.2.0 — Visual AI Style &amp; Pattern Scanner</title>
 <style>
   :root{
     --bg:#0d1117;
@@ -294,6 +294,56 @@
     margin-left:auto;
   }
   .span-edit-btn:hover{background:rgba(224,164,59,.24);color:#fff;}
+  .span-mute-btn{
+    background:rgba(180,192,207,.1);
+    color:var(--ink-dim);
+    border:1px solid var(--panel-line);
+    border-radius:999px;
+    padding:3px 9px;
+    min-height:28px;
+    font-size:11.5px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .span-mute-btn:hover{border-color:var(--red-bright);color:var(--red-bright);}
+  .profile-pill-btn{
+    display:none;
+    background:rgba(179,136,235,.14);
+    color:#e0c8ff;
+    border:1px solid rgba(179,136,235,.45);
+    border-radius:999px;
+    padding:3px 10px;
+    min-height:28px;
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .profile-pill-btn.show{display:inline-flex;align-items:center;gap:5px;}
+  .profile-card{
+    background:var(--panel-deep);
+    border:1px solid var(--panel-line);
+    border-radius:8px;
+    padding:12px;
+    margin-bottom:14px;
+  }
+  .rule-mute-toggle{
+    background:var(--panel-deep);
+    color:var(--green);
+    border:1px solid rgba(91,189,126,.45);
+    border-radius:5px;
+    padding:3px 8px;
+    min-height:28px;
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:600;
+    cursor:pointer;
+  }
+  .rule-mute-toggle.muted{
+    color:var(--red-bright);
+    border-color:rgba(223,91,67,.5);
+    background:rgba(223,91,67,.12);
+  }
   .lm-bridge-box{
     display:none;
     background:var(--panel-deep);
@@ -1178,7 +1228,7 @@
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e0a43b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><path d="M8 11h6"/><path d="M11 8v6"/></svg>
         </div>
         <div>
-          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v4.1.0</p>
+          <p class="eyebrow">EXPLAINABLE AI WRITING DIAGNOSTIC &bull; TELLS.YAML v4.2.0</p>
           <h1>AI Tell Checker</h1>
         </div>
       </div>
@@ -1190,7 +1240,7 @@
       </div>
     </div>
     <div class="header-actions">
-      <span class="version-tag" id="versionTag">v4.1.0 &bull; Lexicon 2026-12</span>
+      <span class="version-tag" id="versionTag">v4.2.0 &bull; Lexicon 2026-12</span>
       <button type="button" class="icon-btn" id="promptShieldBtn" style="background:rgba(91,189,126,.15);border-color:rgba(91,189,126,.55);color:#9be6b0;">&#9889; Anti-Tell Prompt Shield</button>
       <button type="button" class="icon-btn" id="helpBtn">? Help &amp; Reference Guide</button>
     </div>
@@ -1200,7 +1250,10 @@
     <!-- Left Column: Input & Annotated Evidence View -->
     <section class="panel" aria-labelledby="inputHeading">
       <div class="panel-head-row">
-        <h2 id="inputHeading">1. Input Passage</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <h2 id="inputHeading">1. Input Passage</h2>
+          <button type="button" id="profileBadgeBtn" class="profile-pill-btn" title="Custom Style Profile active — click to manage muted rules or custom banned phrases"></button>
+        </div>
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
           <label for="genreSelect" style="font-size:12.5px;color:var(--ink-dim);font-weight:600;">Writing Type:</label>
           <select id="genreSelect" class="genre-select">
@@ -1440,7 +1493,7 @@
             </div>
             <div class="composite-drawer" id="jsonDrawer">
               <div style="display:flex;justify-content:space-between;align-items:center;">
-                <strong>Standard Output Schema (Antigravity Spec v4.1.0):</strong>
+                <strong>Standard Output Schema (Antigravity Spec v4.2.0):</strong>
                 <span style="font-family:var(--mono);font-size:11px;">Rates normalized per 1,000 words</span>
               </div>
               <pre class="json-pre" id="jsonOutputPre"></pre>
@@ -1545,7 +1598,7 @@
 
   <footer>
     <div>
-      <span>AI Tell Checker <strong>v4.1.0</strong> (tells.yaml v4.1.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
+      <span>AI Tell Checker <strong>v4.2.0</strong> (tells.yaml v4.2.0) &mdash; 100% local client-side execution (Google Sites &amp; 375px mobile ready).</span>
     </div>
     <a id="helpLink" href="#modalOverlay" onclick="event.preventDefault();">Open Interactive Help, Case Studies &amp; Rule Explorer &rarr;</a>
   </footer>
@@ -1556,7 +1609,7 @@
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
     <button type="button" class="modal-close" id="modalClose" aria-label="Close">&#10005;</button>
     <h2 id="modalTitle">AI Tell Checker — Help, Case Studies &amp; Rule Explorer</h2>
-    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v4.1.0</p>
+    <p style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);margin:2px 0 0;">Detection Reference: @Matthew Jett Hal (Oct 31, 2026) &bull; Lexicon: tells.yaml v4.2.0</p>
 
     <div class="help-tabs" role="tablist">
       <button type="button" class="help-tab-btn active" data-htab="quickstart">1. Quick Start &amp; Bands</button>
@@ -1708,15 +1761,32 @@
 
     <!-- Pane 4: Interactive Rule Explorer -->
     <div class="help-pane" id="hp-explorer">
-      <h3>Interactive Lexicon &amp; Rule Explorer (tells.yaml v4.1.0)</h3>
+      <h3>Interactive Lexicon, Rule Muting &amp; Custom Style Profile (tells.yaml v4.2.0)</h3>
+      <div class="profile-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+          <strong style="font-size:13px;color:var(--amber);">Custom House-Style Banned Phrases (Tier 3 &bull; +2.5 pts each)</strong>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button type="button" class="secondary" id="exportProfileBtn" style="padding:4px 10px;min-height:30px;font-size:12px;">Export Profile .json</button>
+            <button type="button" class="secondary" id="importProfileBtn" style="padding:4px 10px;min-height:30px;font-size:12px;">Import Profile .json</button>
+            <input type="file" id="profileImportInput" accept=".json,application/json" style="display:none;" aria-hidden="true">
+            <button type="button" class="secondary" id="resetProfileBtn" style="padding:4px 10px;min-height:30px;font-size:12px;">Reset Defaults</button>
+          </div>
+        </div>
+        <textarea id="customPhrasesInput" style="min-height:66px;font-size:12.5px;padding:8px 10px;" placeholder="Add custom banned words/phrases separated by commas or new lines (e.g., circle back, low-hanging fruit, synergize)..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;">
+          <span id="profileSummaryLabel" style="font-family:var(--mono);font-size:11.5px;color:var(--ink-dim);">0 muted rules &bull; 0 custom phrases</span>
+          <button type="button" id="saveCustomPhrasesBtn" style="padding:5px 12px;min-height:32px;font-size:12.5px;">Save Custom Phrases &amp; Re-Scan</button>
+        </div>
+      </div>
       <div class="rule-search-bar">
         <input type="text" id="ruleSearchInput" class="rule-search-input" placeholder="Filter rules by ID, keyword, era (e.g. '2026', 'Gemini', 'delve', 'Tier 4')...">
       </div>
-      <div class="study-table-wrap" style="max-height:380px;overflow-y:auto;">
+      <div class="study-table-wrap" style="max-height:340px;overflow-y:auto;">
         <table class="study-table">
           <thead>
             <tr>
               <th>Rule ID</th>
+              <th>Status</th>
               <th>Tier &amp; Weight</th>
               <th>Era Fingerprint</th>
               <th>Description &amp; Source</th>
@@ -1756,7 +1826,7 @@
 <div class="modal-overlay" id="shieldOverlay">
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="shieldTitle">
     <button type="button" class="modal-close" id="shieldClose" aria-label="Close">&#10005;</button>
-    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v4.1.0</p>
+    <p class="eyebrow" style="margin-bottom:2px;">PROMPT ENGINEERING / TELL EVASION PROTOCOL v4.2.0</p>
     <h2 id="shieldTitle">&#9889; Anti-Tell Prompt Shield &amp; Gem/GPT Builder</h2>
     <p style="font-size:12.5px;color:var(--ink-dim);margin:4px 0 12px;">Generate a drop-in prompt preface, a persistent Google Gem / Custom GPT / LM Studio System Instruction, or a surgical rewrite prompt targeting the exact tells detected in your current draft.</p>
 
@@ -1828,13 +1898,14 @@
 <div class="toast" id="toast"></div>
 
 <script>
-const APP_VERSION = "4.1.0";
-const LEXICON_VERSION = "4.1.0";
+const APP_VERSION = "4.2.0";
+const LEXICON_VERSION = "4.2.0";
 const LAST_UPDATED = "2026-12-30";
 const DRAFT_STORAGE_KEY = "aichecker_draft_v3";
 const GENRE_STORAGE_KEY = "aichecker_genre_v3";
 const LM_ENDPOINT_STORAGE_KEY = "aichecker_lm_endpoint_v3";
 const LIVE_SCAN_STORAGE_KEY = "aichecker_live_v3";
+const PROFILE_STORAGE_KEY = "aichecker_profile_v3";
 
 const GENRE_BASELINES = {
   web:       { emDash: 3.14, classic8: 0.44, nom: 28.0, part: 3.5, adjPair: 4.5, r3: 6.5 },
@@ -1847,7 +1918,7 @@ const GENRE_BASELINES = {
 
 const CLASSIC_8_WORDS = ["delve","delves","delved","delving","tapestry","nuance","nuances","nuanced","crucial","landscape","foster","fosters","fostered","fostering","stakeholder","stakeholders","realm"];
 
-// Embedded tells.yaml v4.1.0 Rule Definitions
+// Embedded tells.yaml v4.2.0 Rule Definitions
 const RULES = [
   // TIER 1: Unambiguous Artifacts (Run on Raw Input)
   { id:"t1.oaicite", tier:1, cat:"t1", name:"Citation markup leakage (oaicite / turn0search)", era:"2023-26+", weight:90, source:"Wikipedia AI Cleanup (Oct 2026)",
@@ -2692,6 +2763,15 @@ function updateSpanInspector(idx){
         fixRow.appendChild(b);
       });
     }
+    if(s.rule_id && s.rule_id !== "custom.house_style"){
+      const muteBtn = document.createElement("button");
+      muteBtn.type = "button";
+      muteBtn.className = "span-mute-btn";
+      muteBtn.textContent = "Mute Rule";
+      muteBtn.title = "Mute " + s.rule_id + " in your Custom Style Profile";
+      muteBtn.addEventListener("click", () => toggleRuleMute(s.rule_id, false));
+      fixRow.appendChild(muteBtn);
+    }
     const editBtn = document.createElement("button");
     editBtn.type = "button";
     editBtn.className = "span-edit-btn";
@@ -2958,6 +3038,152 @@ function loadTextFromFileContent(content, filename){
   return { ok: true, words: countWords(content) };
 }
 
+let styleProfile = { mutedRules: [], customPhrases: [] };
+
+function isRuleMuted(ruleId){
+  return styleProfile.mutedRules.indexOf(ruleId) !== -1;
+}
+
+function escapeRegexLiteral(s){
+  return String(s).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function scanCustomPhrases(text){
+  const hits = [];
+  if(!text || !styleProfile.customPhrases.length) return hits;
+  styleProfile.customPhrases.forEach(phrase => {
+    const clean = String(phrase || "").trim();
+    if(clean.length < 2) return;
+    const startsWord = /^\w/.test(clean);
+    const endsWord = /\w$/.test(clean);
+    const pat = (startsWord ? "\\b" : "") + escapeRegexLiteral(clean) + (endsWord ? "\\b" : "");
+    let re;
+    try{ re = new RegExp(pat, "gi"); }catch(e){ return; }
+    let m;
+    while((m = re.exec(text)) !== null){
+      const s = Math.max(0, m.index - 35);
+      const e = Math.min(text.length, m.index + m[0].length + 35);
+      hits.push({
+        start: m.index,
+        end: m.index + m[0].length,
+        term: m[0].trim(),
+        context: text.slice(s, e),
+        tier: 3,
+        cat: "t3_era",
+        rule_id: "custom.house_style",
+        era: "Custom House Style",
+        weight: 2.5,
+        source: "User Custom Style Profile"
+      });
+      if(m.index === re.lastIndex) re.lastIndex++;
+    }
+  });
+  return hits;
+}
+
+function persistStyleProfile(){
+  safeStorageSet(PROFILE_STORAGE_KEY, JSON.stringify(styleProfile));
+  updateProfileUI();
+}
+
+function updateProfileUI(){
+  const mCount = styleProfile.mutedRules.length;
+  const cCount = styleProfile.customPhrases.length;
+  const badge = document.getElementById("profileBadgeBtn");
+  if(badge){
+    if(mCount > 0 || cCount > 0){
+      const parts = [];
+      if(mCount > 0) parts.push(mCount + " muted");
+      if(cCount > 0) parts.push(cCount + " custom");
+      badge.textContent = "\u2699 Profile: " + parts.join(" • ");
+      badge.classList.add("show");
+    } else {
+      badge.classList.remove("show");
+    }
+  }
+  const sumEl = document.getElementById("profileSummaryLabel");
+  if(sumEl){
+    sumEl.textContent = mCount + " muted rule" + (mCount === 1 ? "" : "s") + " \u2022 " + cCount + " custom phrase" + (cCount === 1 ? "" : "s");
+  }
+  const inp = document.getElementById("customPhrasesInput");
+  if(inp && document.activeElement !== inp){
+    inp.value = styleProfile.customPhrases.join(", ");
+  }
+}
+
+function toggleRuleMute(ruleId, silent){
+  if(!ruleId || ruleId === "custom.house_style") return false;
+  const idx = styleProfile.mutedRules.indexOf(ruleId);
+  if(idx === -1){
+    styleProfile.mutedRules.push(ruleId);
+  } else {
+    styleProfile.mutedRules.splice(idx, 1);
+  }
+  persistStyleProfile();
+  renderRuleExplorer(document.getElementById("ruleSearchInput").value);
+  if(countWords(document.getElementById("input").value) > 0) analyze({ live: true });
+  if(!silent){
+    showToast((idx === -1 ? "Muted rule " : "Re-enabled rule ") + ruleId);
+  }
+  return idx === -1;
+}
+
+function setCustomPhrases(rawInput, silent){
+  const list = Array.isArray(rawInput)
+    ? rawInput
+    : String(rawInput || "").split(/[\n,]+/);
+  const seen = new Set();
+  const clean = [];
+  list.forEach(p => {
+    const t = String(p || "").trim();
+    if(t.length >= 2 && t.length <= 80 && !seen.has(t.toLowerCase())){
+      seen.add(t.toLowerCase());
+      clean.push(t);
+    }
+  });
+  styleProfile.customPhrases = clean.slice(0, 100);
+  persistStyleProfile();
+  if(countWords(document.getElementById("input").value) > 0) analyze({ live: true });
+  if(!silent){
+    showToast("Saved " + styleProfile.customPhrases.length + " custom banned phrase" + (styleProfile.customPhrases.length === 1 ? "" : "s"));
+  }
+  return styleProfile.customPhrases.length;
+}
+
+function exportStyleProfileJson(){
+  return JSON.stringify({
+    profile_version: APP_VERSION,
+    mutedRules: styleProfile.mutedRules.slice(),
+    customPhrases: styleProfile.customPhrases.slice()
+  }, null, 2);
+}
+
+function importStyleProfileJson(jsonStr){
+  try{
+    const obj = JSON.parse(String(jsonStr || ""));
+    if(!obj || typeof obj !== "object") return { ok: false, reason: "invalid_object" };
+    const muted = Array.isArray(obj.mutedRules) ? obj.mutedRules.map(String).filter(Boolean).slice(0, 200) : [];
+    const custom = Array.isArray(obj.customPhrases) ? obj.customPhrases.map(String).filter(Boolean) : [];
+    styleProfile.mutedRules = [...new Set(muted)];
+    setCustomPhrases(custom, true);
+    renderRuleExplorer(document.getElementById("ruleSearchInput").value);
+    showToast("Imported Style Profile (" + styleProfile.mutedRules.length + " muted, " + styleProfile.customPhrases.length + " custom)");
+    return { ok: true, muted: styleProfile.mutedRules.length, custom: styleProfile.customPhrases.length };
+  }catch(e){
+    showToast("Invalid Style Profile JSON");
+    return { ok: false, reason: "parse_error" };
+  }
+}
+
+function resetStyleProfile(silent){
+  styleProfile = { mutedRules: [], customPhrases: [] };
+  safeStorageRemove(PROFILE_STORAGE_KEY);
+  updateProfileUI();
+  renderRuleExplorer(document.getElementById("ruleSearchInput").value);
+  if(countWords(document.getElementById("input").value) > 0) analyze({ live: true });
+  if(!silent) showToast("Reset Style Profile to defaults");
+}
+
 function handleFileObject(file){
   if(!file) return;
   if(file.size > 2 * 1024 * 1024){
@@ -2984,6 +3210,7 @@ function evaluateTextCore(rawText, genreKey){
   let t1Count = 0, t3HighCount = 0, t3EraRaw = 0, t4Count = 0, humanRaw = 0;
 
   RULES.forEach(rule => {
+    if(isRuleMuted(rule.id)) return;
     const targetStr = rule.tier === 1 ? rawText : normText;
     rule.re.lastIndex = 0;
     let m;
@@ -2997,6 +3224,10 @@ function evaluateTextCore(rawText, genreKey){
       else if(rule.cat === "human") humanRaw += (rule.weight || -3.0);
       if(m.index === rule.re.lastIndex) rule.re.lastIndex++;
     }
+  });
+  scanCustomPhrases(normText).forEach(h => {
+    findings.push(h);
+    t3EraRaw += (h.weight || 2.5);
   });
 
   const unicodeHits = scanRawUnicode(rawText);
@@ -3461,6 +3692,7 @@ function analyze(opts){
   };
 
   RULES.forEach(rule => {
+    if(isRuleMuted(rule.id)) return;
     const targetStr = rule.tier === 1 ? rawText : normText;
     rule.re.lastIndex = 0;
     let m;
@@ -3483,6 +3715,10 @@ function analyze(opts){
       allFindings.push(hitObj);
       if(m.index === rule.re.lastIndex) rule.re.lastIndex++;
     }
+  });
+  scanCustomPhrases(normText).forEach(h => {
+    catBuckets.t3_era.hits.push(h);
+    allFindings.push(h);
   });
 
   const unicodeHits = scanRawUnicode(rawText);
@@ -3857,13 +4093,22 @@ function renderRuleExplorer(filterText){
   tbody.innerHTML = filtered.map(r => {
     const tLabel = r.tier === -1 ? "Human" : "Tier " + r.tier;
     const tCls = r.tier === 1 ? "t-b1" : r.tier === 2 ? "t-b2" : r.tier === 3 ? "t-b3" : r.tier === 4 ? "t-b4" : r.tier === 5 ? "t-b5" : r.tier === 6 ? "t-b6" : "t-bh";
+    const muted = isRuleMuted(r.id);
+    const canMute = RULES.some(br => br.id === r.id);
+    const statusCell = canMute
+      ? "<button type=\"button\" class=\"rule-mute-toggle" + (muted ? " muted" : "") + "\" data-mute-rule=\"" + escapeHtml(r.id) + "\">" + (muted ? "Muted" : "Active") + "</button>"
+      : "<span style=\"font-family:var(--mono);font-size:11px;color:var(--ink-dim);\">Built-in</span>";
     return "<tr>" +
       "<td style=\"font-family:var(--mono);font-size:11px;color:var(--ink);\">" + escapeHtml(r.id) + "</td>" +
+      "<td>" + statusCell + "</td>" +
       "<td><span class=\"tier-tag " + tCls + "\">" + tLabel + " &bull; " + (r.weight > 0 ? "+" : "") + r.weight + "pt</span></td>" +
       "<td style=\"font-family:var(--mono);font-size:11px;color:var(--amber);\">" + escapeHtml(r.era) + "</td>" +
       "<td><strong>" + escapeHtml(r.name) + "</strong><br><span style=\"font-size:11px;color:var(--ink-dim);\">Source: " + escapeHtml(r.source) + "</span></td>" +
     "</tr>";
   }).join("");
+  tbody.querySelectorAll("[data-mute-rule]").forEach(btn => {
+    btn.addEventListener("click", () => toggleRuleMute(btn.getAttribute("data-mute-rule"), false));
+  });
 }
 
 function setEditorTab(mode){
@@ -4286,6 +4531,10 @@ function buildShieldPrompt(){
     surgicalHeader += "No specific span hits are currently loaded (run 'Analyze Text' first to populate exact span hits, or use the general de-tell rules below).\n\n";
   }
 
+  if(styleProfile.customPhrases.length > 0){
+    surgicalHeader += "CUSTOM HOUSE-STYLE BANNED PHRASES (ALSO ELIMINATE):\n- " + styleProfile.customPhrases.map(p => "\"" + p + "\"").join(", ") + "\n\n";
+  }
+
   surgicalHeader += "MANDATORY REWRITE RULES:\n" +
     "1. Replace every 'not X; it was Y', 'had not just X; it had Y', and 'did not X / Instead' pivot with direct affirmative action.\n" +
     "2. Break up all 'adjective, adjective + noun' pairs (keep at most one concrete adjective where needed).\n" +
@@ -4564,6 +4813,45 @@ document.addEventListener("keydown", (e) => {
     }
   }
 });
+
+document.getElementById("profileBadgeBtn").addEventListener("click", () => {
+  lastFocusedBeforeModal = document.activeElement;
+  document.querySelectorAll("#modalOverlay .help-tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-htab") === "explorer"));
+  document.querySelectorAll("#modalOverlay .help-pane").forEach(p => p.classList.toggle("active", p.id === "hp-explorer"));
+  renderRuleExplorer(document.getElementById("ruleSearchInput").value);
+  updateProfileUI();
+  document.getElementById("modalOverlay").classList.add("open");
+  document.getElementById("modalClose").focus();
+});
+document.getElementById("saveCustomPhrasesBtn").addEventListener("click", () => {
+  setCustomPhrases(document.getElementById("customPhrasesInput").value, false);
+});
+document.getElementById("exportProfileBtn").addEventListener("click", () => {
+  downloadFile(exportStyleProfileJson(), "ai-tell-style-profile-v" + APP_VERSION + ".json", "application/json;charset=utf-8");
+});
+document.getElementById("importProfileBtn").addEventListener("click", () => {
+  document.getElementById("profileImportInput").click();
+});
+document.getElementById("profileImportInput").addEventListener("change", (e) => {
+  const f = e.target.files && e.target.files[0];
+  if(!f) return;
+  const reader = new FileReader();
+  reader.onload = () => importStyleProfileJson(String(reader.result || ""));
+  reader.readAsText(f);
+  e.target.value = "";
+});
+document.getElementById("resetProfileBtn").addEventListener("click", () => resetStyleProfile(false));
+const savedProfileStr = safeStorageGet(PROFILE_STORAGE_KEY);
+if(savedProfileStr){
+  try{
+    const parsed = JSON.parse(savedProfileStr);
+    if(parsed && typeof parsed === "object"){
+      styleProfile.mutedRules = Array.isArray(parsed.mutedRules) ? parsed.mutedRules.map(String) : [];
+      styleProfile.customPhrases = Array.isArray(parsed.customPhrases) ? parsed.customPhrases.map(String) : [];
+    }
+  }catch(e){}
+}
+updateProfileUI();
 
 renderRuleExplorer("");
 // Restore auto-saved draft if present (safe in sandboxed iframes)

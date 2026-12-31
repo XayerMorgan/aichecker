@@ -182,6 +182,11 @@ const api = vm.runInContext(`({
   toggleLiveScan,
   setLiveScanEnabled,
   scheduleLiveScan,
+  toggleRuleMute,
+  setCustomPhrases,
+  exportStyleProfileJson,
+  importStyleProfileJson,
+  resetStyleProfile,
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -504,6 +509,38 @@ assert(getEl("charStatsLabel").textContent.includes("Live paused"), "Displays pl
 api.setLiveScanEnabled(false, true);
 assert(getEl("liveScanBtn").getAttribute("aria-pressed") === "false", "Live Scan toggles back OFF cleanly");
 console.log("  - Live toggle, empty-input silence, and >25k-char auto-pause verified.");
+
+// 10. Pass 2 (v4.2.0): Custom Style Profile (Rule Muting + Regex-Safe Custom Phrases + JSON Export/Import)
+console.log("\n[10] Custom Style Profile (Rule Muting & Custom Banned Phrases):");
+api.resetStyleProfile(true);
+const sampleWithDelve = "We delve into C++ tooling and circle back every week. " + "plain human text ".repeat(35);
+const baseCustomRes = runScan(sampleWithDelve, "web");
+assert(baseCustomRes.parsed.findings.some(f => f.rule_id === "lex.delve"), "lex.delve fires before muting");
+api.toggleRuleMute("lex.delve", true);
+const mutedRes = runScan(sampleWithDelve, "web");
+assert(!mutedRes.parsed.findings.some(f => f.rule_id === "lex.delve"), "Muted rule lex.delve no longer fires");
+
+const customCount = api.setCustomPhrases("C++, circle back, (unclosed_paren", true);
+assert(customCount === 3, `Expected 3 custom phrases saved, got ${customCount}`);
+const customRes = runScan(sampleWithDelve, "web");
+const customHits = customRes.parsed.findings.filter(f => f.rule_id === "custom.house_style");
+assert(customHits.length === 2, `Expected 2 custom house-style hits (C++ and circle back), got ${customHits.length}`);
+assert(getEl("profileBadgeBtn").classList.contains("show"), "Profile badge visible when custom rules active");
+
+// Custom phrases appear in Surgical Rewrite Prompt
+api.openShieldModal("rewrite");
+assert(getEl("shieldOutput").value.includes("CUSTOM HOUSE-STYLE BANNED PHRASES"), "Surgical Rewrite Prompt includes custom banned phrases");
+
+// Export / Import round-trip + invalid JSON rejection
+const exportedProf = api.exportStyleProfileJson();
+api.resetStyleProfile(true);
+assert(!getEl("profileBadgeBtn").classList.contains("show"), "Reset hides profile badge");
+const badImp = api.importStyleProfileJson("{not valid json");
+assert(!badImp.ok && badImp.reason === "parse_error", "Invalid profile JSON rejected cleanly");
+const goodImp = api.importStyleProfileJson(exportedProf);
+assert(goodImp.ok && goodImp.muted === 1 && goodImp.custom === 3, "Profile JSON round-trip restored 1 muted + 3 custom");
+api.resetStyleProfile(true);
+console.log("  - Rule muting, regex-hostile custom phrases ('C++', '(unclosed_paren'), Prompt Shield sync, and JSON round-trip verified.");
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);
