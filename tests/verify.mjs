@@ -179,6 +179,9 @@ const api = vm.runInContext(`({
   inspectBatchItem,
   buildBatchCsv,
   buildBatchJson,
+  toggleLiveScan,
+  setLiveScanEnabled,
+  scheduleLiveScan,
   getRenderedSpans: () => typeof renderedSpans !== "undefined" ? renderedSpans : [],
   getLastJson: () => typeof lastJsonSchema !== "undefined" ? lastJsonSchema : "",
   getLastFindings: () => typeof lastFindings !== "undefined" ? lastFindings : [],
@@ -483,6 +486,24 @@ assert(getEl("input").value === batchRes.rows[0].content, "inspectBatchItem load
 api.performUndo();
 assert(getEl("input").value === beforeInspect, "Undo after Batch Inspect restores prior draft");
 console.log(`  - Audited 5 valid + 2 skipped files in ${batchMs.toFixed(2)}ms | Top: ${batchRes.rows[0].name} (${batchRes.rows[0].score}/100) | Lowest: ${batchRes.rows[4].name} (${batchRes.rows[4].score}/100)`);
+
+// 9. Pass 1 (v4.1.0): Live Auto-Scan Mode & 25k-char Guardrail
+console.log("\n[9] Live Auto-Scan Mode & Performance Guardrail:");
+api.setLiveScanEnabled(true, true);
+assert(getEl("liveScanBtn").getAttribute("aria-pressed") === "true", "Live Scan toggle sets aria-pressed=true");
+assert(getEl("liveScanLabel").textContent === "Live: ON", "Live Scan label shows Live: ON");
+// Empty input in live mode does NOT flash red error alert
+getEl("input").value = "";
+api.analyze({ live: true });
+assert(!getEl("inputErrorBox").classList.contains("show"), "Live mode skips error flash on empty input");
+// Huge >25k-char input pauses live scan cleanly
+getEl("input").value = "word ".repeat(6000); // 30,000 chars
+const liveAllowedHuge = api.scheduleLiveScan(false);
+assert(!liveAllowedHuge, "Live scan pauses automatically above 25,000 chars");
+assert(getEl("charStatsLabel").textContent.includes("Live paused"), "Displays plain-language live paused notice");
+api.setLiveScanEnabled(false, true);
+assert(getEl("liveScanBtn").getAttribute("aria-pressed") === "false", "Live Scan toggles back OFF cleanly");
+console.log("  - Live toggle, empty-input silence, and >25k-char auto-pause verified.");
 
 console.log(`\nSUMMARY: ${passed} passed, ${failed} failed.`);
 process.exit(failed > 0 ? 1 : 0);
